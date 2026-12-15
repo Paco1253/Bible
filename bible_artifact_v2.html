@@ -59,12 +59,14 @@
       margin-left: 1.15rem;
       padding-left: 1.1rem;
       border-left: 1.5px solid #d6c8b0;
+      width: max-content;
     }
     .tree-children.mainline-branch {
       border-left: 2px solid #93c5fd;
     }
     .tree-node-row {
       position: relative;
+      width: max-content;
     }
     .tree-node-row::before {
       content: "";
@@ -79,18 +81,33 @@
       display: none;
     }
 
-    /* 手機端縮減每層縮排，並為深層節點保留足夠可讀寬度 */
+    /* 電腦與平板預設卡片寬度（可依喜好微調，如 460px ~ 560px） */
+    .tree-node-card {
+      width: 500px;
+      min-width: 500px;
+      max-width: 500px;
+      flex: 0 0 500px;
+    }
+    .tree-node-card p {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* 手機端縮減縮排與卡片寬度 */
     @media (max-width: 640px) {
       .tree-children {
-        margin-left: 0.55rem;
-        padding-left: 0.65rem;
+        margin-left: 0.65rem;
+        padding-left: 0.7rem;
       }
       .tree-node-row::before {
-        left: -0.65rem;
-        width: 0.5rem;
+        left: -0.7rem;
+        width: 0.55rem;
       }
       .tree-node-card {
-        min-width: 240px;
+        width: 280px;
+        min-width: 280px;
+        max-width: 280px;
+        flex: 0 0 280px;
       }
     }
 
@@ -1740,7 +1757,7 @@
           }
 
           <div data-select-id="${person.id}"
-            class="tree-node-card flex-1 cursor-pointer border rounded-xl px-3.5 py-2 transition ${cardClasses}">
+            class="tree-node-card cursor-pointer border rounded-xl px-3.5 py-2 transition ${cardClasses}">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-parchment-200/80 text-parchment-800">
                 ${escapeHtml(person.gen)}
