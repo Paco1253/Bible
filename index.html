@@ -3,2474 +3,487 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>聖經人物譜系互動探索工具｜從亞當至耶穌基督</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>聖經研讀與互動工具集｜Bible Study Tools</title>
+  <meta name="description" content="聖經人物譜系互動探索工具、生命讀經 1,984 篇平衡閱讀進度表、列王記諸王對照時間軸。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Microsoft JhengHei', 'sans-serif'],
-            serif: ['Noto Serif TC', 'serif']
-          },
-          colors: {
-            parchment: {
-              50: '#fcfaf5',
-              100: '#f7f2e7',
-              200: '#ede3cf',
-              300: '#dfd0b2',
-              800: '#4a3f31',
-              900: '#2d2419'
-            },
-            royal: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              600: '#1d4ed8',
-              700: '#1e40af',
-              800: '#1e3a8a'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    /* 自訂捲軸與樹狀層級連接線 */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f3ece0;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbbba0;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #a89576;
+    :root {
+      --bg-page: #faf7f0;
+      --bg-card: #ffffff;
+      --bg-header: linear-gradient(135deg, #2d2419 0%, #4a3b2c 55%, #1e3a8a 100%);
+      --text-main: #2d2419;
+      --text-muted: #5c4f3d;
+      --border-light: #e5dccb;
+      --accent-blue: #1e40af;
+      --accent-green: #1e6b4b;
+      --accent-amber: #b45309;
+      --shadow-sm: 0 2px 8px rgba(45, 36, 25, 0.06);
+      --shadow-md: 0 10px 25px rgba(45, 36, 25, 0.12);
     }
 
-    .tree-children {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 頂部主視覺區 */
+    .hero {
+      background: var(--bg-header);
+      color: #fcfaf5;
+      padding: 3.5rem 1.5rem 4.25rem;
+      text-align: center;
       position: relative;
-      margin-left: 1.15rem;
-      padding-left: 1.1rem;
-      border-left: 1.5px solid #d6c8b0;
+      overflow: hidden;
     }
-    .tree-children.mainline-branch {
-      border-left: 2px solid #93c5fd;
-    }
-    .tree-node-row {
-      position: relative;
-    }
-    .tree-node-row::before {
+
+    .hero::after {
       content: "";
       position: absolute;
-      left: -1.1rem;
-      top: 1.15rem;
-      width: 0.95rem;
-      height: 1.5px;
-      background-color: #d6c8b0;
-    }
-    .tree-root > .tree-node-row::before {
-      display: none;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.14), transparent 55%);
+      pointer-events: none;
     }
 
-    /* SVG 畫布抓取游標 */
-    .svg-grab {
-      cursor: grab;
+    .hero-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
     }
-    .svg-grab:active {
-      cursor: grabbing;
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      color: #fde68a;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p {
+      font-size: clamp(0.95rem, 2vw, 1.08rem);
+      color: #ede3cf;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* 主要卡片容器 */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: -2.25rem auto 3rem;
+      padding: 0 1.25rem;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbbba0;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+    }
+
+    .icon-blue {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .icon-green {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .icon-amber {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: #f5efe4;
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .tool-card h2 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+    }
+
+    .tool-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.86rem;
+      color: #4a3f31;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .feature-list li::before {
+      content: "✦";
+      color: #b45309;
+      font-size: 0.78rem;
+      margin-top: 0.12rem;
+      flex-shrink: 0;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .btn-open {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #ffffff;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-open:hover {
+      opacity: 0.92;
+    }
+
+    .btn-blue { background: #1e40af; }
+    .btn-green { background: #1e6b4b; }
+    .btn-amber { background: #b45309; }
+
+    .btn-copy {
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: #faf7f0;
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      background: #ede3cf;
+    }
+
+    /* 分享與網址提示列 */
+    .share-box {
+      margin-top: 2rem;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .share-info h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .share-info p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .share-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .url-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      background: #f5efe4;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      color: #3b2f21;
+    }
+
+    /* 頁尾 */
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem 2rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-light);
+      background: #f5efe4/60;
+    }
+
+    footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding: 2.75rem 1.1rem 3.5rem;
+      }
+      .tool-card {
+        padding: 1.35rem;
+      }
     }
   </style>
 </head>
-<body class="w-full max-w-none bg-parchment-50 text-parchment-900 font-sans antialiased selection:bg-amber-200 selection:text-parchment-900">
+<body>
 
-  <!-- 頂部標題與導覽控制列 -->
-  <header class="sticky top-0 z-30 w-full bg-parchment-100/95 backdrop-blur border-b border-parchment-300 shadow-sm">
-    <div class="w-full max-w-none px-3 sm:px-4 py-3">
-      <!-- 第一列：標題與搜尋 -->
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-royal-700 to-royal-800 text-amber-200 flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-14c-3.5 0-6 2-6 5m6-5c3.5 0 6 2 6 5m-6 3c-2.5 0-4.5 1.5-4.5 3.5m4.5-3.5c2.5 0 4.5 1.5 4.5 3.5" />
-            </svg>
-          </div>
-          <div>
-            <h1 class="font-serif text-lg sm:text-xl font-bold text-parchment-900 tracking-wide">
-              聖經人物譜系互動探索工具
-            </h1>
-            <p class="text-xs text-parchment-800/80">
-              從亞當至耶穌基督 · 救恩主線與列國支派資料庫（含《創世記》《歷代志》《馬太／路加福音》家譜）
-            </p>
-          </div>
-        </div>
-
-        <!-- 搜尋與主線篩選 -->
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative flex-1 sm:flex-initial sm:w-72">
-            <svg class="w-4 h-4 text-parchment-800/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-            </svg>
-            <input
-              id="searchInput"
-              type="text"
-              placeholder="搜尋姓名、英文、配偶、事蹟..."
-              class="w-full pl-9 pr-8 py-1.5 text-sm bg-white border border-parchment-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-royal-600/40 focus:border-royal-600"
-            />
-            <button
-              id="clearSearchBtn"
-              type="button"
-              title="清除搜尋"
-              class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-parchment-800/60 hover:text-parchment-900 px-1"
-            >✕</button>
-          </div>
-
-          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-parchment-300 text-xs sm:text-sm font-medium cursor-pointer hover:bg-royal-50/60 transition select-none">
-            <input id="mainlineOnlyToggle" type="checkbox" class="rounded text-royal-600 focus:ring-royal-600" />
-            <span class="w-2 h-2 rounded-full bg-royal-600"></span>
-            <span>只看救恩主線</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- 第二列：時代篩選與檢視模式切換 -->
-      <div class="mt-3 pt-2.5 border-t border-parchment-200 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
-        <!-- 時代快速篩選 -->
-        <div id="eraTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0">
-          <button type="button" id="allEraBtn" data-era="all" class="era-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-parchment-900 text-parchment-50 shadow-sm transition">
-            全部時代
-          </button>
-          <button type="button" data-era="creation" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-white text-parchment-800 border border-parchment-300 hover:bg-amber-50 transition">
-            1. 受造族類（亞當至亞伯蘭）
-          </button>
-          <button type="button" data-era="patriarchs" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-white text-parchment-800 border border-parchment-300 hover:bg-amber-50 transition">
-            2. 蒙召族類（亞伯拉罕到大衛）
-          </button>
-          <button type="button" data-era="kingdom" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-white text-parchment-800 border border-parchment-300 hover:bg-amber-50 transition">
-            3. 王國時代（大衛到遷徙巴比倫）
-          </button>
-          <button type="button" data-era="exile" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-white text-parchment-800 border border-parchment-300 hover:bg-amber-50 transition">
-            4. 被擄歸回至基督（遷徙巴比倫到基督）
-          </button>
-        </div>
-
-        <!-- 檢視模式切換 -->
-        <div class="flex items-center gap-1.5 bg-parchment-200/80 p-1 rounded-xl self-start xl:self-auto">
-          <button type="button" data-view="tree" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-royal-700 shadow-sm flex items-center gap-1.5 transition">
-            <span>🌿</span><span>互動譜系樹</span>
-          </button>
-          <button type="button" data-view="graph" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium text-parchment-800 hover:text-parchment-900 flex items-center gap-1.5 transition">
-            <span>🧭</span><span>橫向視覺脈絡圖</span>
-          </button>
-          <button type="button" data-view="table" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium text-parchment-800 hover:text-parchment-900 flex items-center gap-1.5 transition">
-            <span>📜</span><span>人物總表與家譜對照</span>
-          </button>
-        </div>
-      </div>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">📖 BIBLE STUDY &amp; VISUALIZATION SUITE</div>
+      <h1>聖經研讀與譜系互動工具集</h1>
+      <p>整合舊新約救恩主線譜系、列王記南北國歷史時間軸，以及生命讀經 1,984 篇平衡閱讀進度追蹤，隨時開啟並分享給弟兄姊妹。</p>
     </div>
   </header>
 
-  <!-- 主工作區：全寬配置，避免左右留白 -->
-  <main class="w-full max-w-none px-3 sm:px-4 py-3.5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] gap-4 items-start">
+  <main class="container">
+    <section class="tools-grid" aria-label="聖經工具清單">
 
-    <!-- 左側主視圖容器 -->
-    <section class="w-full min-w-0">
-
-      <!-- 統計與工具列提示 -->
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2 bg-white border border-parchment-300 rounded-xl px-4 py-2.5 shadow-sm">
-        <div class="flex flex-wrap items-center gap-3 text-xs text-parchment-800">
-          <span id="statsSummary" class="font-medium">載入資料中...</span>
-          <span class="hidden sm:inline text-parchment-300">|</span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-royal-600 inline-block"></span>
-            <span>彌賽亞救恩主線</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-            <span>支派／旁系／列國</span>
-          </span>
-        </div>
-
-        <!-- 樹狀模式專用控制鈕 -->
-        <div id="treeControls" class="flex items-center gap-1.5">
-          <button type="button" id="expandMainlineBtn" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-royal-50 text-royal-700 border border-royal-200 hover:bg-royal-100 transition">
-            展開救恩主線
-          </button>
-          <button type="button" id="expandAllBtn" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-parchment-100 text-parchment-900 border border-parchment-300 hover:bg-parchment-200 transition">
-            全部展開
-          </button>
-          <button type="button" id="collapseAllBtn" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-parchment-100 text-parchment-900 border border-parchment-300 hover:bg-parchment-200 transition">
-            全部收合
-          </button>
-        </div>
-
-        <!-- SVG 脈絡圖專用控制鈕 -->
-        <div id="graphControls" class="hidden flex items-center gap-1.5">
-          <button type="button" id="zoomOutBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-parchment-100 border border-parchment-300 hover:bg-parchment-200">－ 縮小</button>
-          <button type="button" id="zoomResetBtn" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-parchment-100 border border-parchment-300 hover:bg-parchment-200">100%</button>
-          <button type="button" id="zoomInBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-parchment-100 border border-parchment-300 hover:bg-parchment-200">＋ 放大</button>
-        </div>
-      </div>
-
-      <!-- 視圖 A：互動譜系樹 (Tree View) -->
-      <div id="treeViewContainer" class="w-full bg-white border border-parchment-300 rounded-2xl p-4 sm:p-6 shadow-sm min-h-[540px]">
-        <div id="treeContent" class="space-y-6"></div>
-      </div>
-
-      <!-- 視圖 B：橫向視覺脈絡圖 (SVG Graph View) -->
-      <div id="graphViewContainer" class="hidden w-full bg-white border border-parchment-300 rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-4 py-2.5 bg-parchment-100/70 border-b border-parchment-200 flex flex-wrap items-center justify-between gap-2 text-xs text-parchment-800">
-          <span>💡 提示：支援橫向捲動條、滑鼠左鍵拖曳平移與縮放；點擊任一節點卡片可查看詳情。</span>
-          <div class="flex items-center gap-3">
-            <span class="inline-flex items-center gap-1"><span class="w-4 h-0.5 bg-royal-600 inline-block"></span> 救恩主線</span>
-            <span class="inline-flex items-center gap-1"><span class="w-4 h-0.5 bg-emerald-600 inline-block"></span> 路加福音路線</span>
-            <span class="inline-flex items-center gap-1"><span class="w-4 h-0.5 bg-amber-500 border-dashed inline-block"></span> 關鍵旁支</span>
+      <!-- 工具 1：聖經人物譜系 -->
+      <article class="tool-card">
+        <div>
+          <div class="card-top">
+            <div class="icon-box icon-blue" aria-hidden="true">🌿</div>
+            <span class="tag">人物家譜 · 互動圖表</span>
           </div>
+          <h2>聖經人物譜系互動探索工具</h2>
+          <p>從亞當至耶穌基督的完整救恩主線與列國支派資料庫，涵蓋《創世記》《歷代志》及福音書家譜。</p>
+          <ul class="feature-list">
+            <li>支援「互動譜系樹」、「橫向視覺脈絡圖」與「總表對照」三種檢視</li>
+            <li>四大時代快速篩選、救恩主線高亮與關鍵字即時搜尋</li>
+            <li>完整並排對照《馬太福音》與《路加福音》基督家譜</li>
+          </ul>
         </div>
-        <div id="svgViewport" class="w-full h-[660px] overflow-x-auto overflow-y-auto bg-[#fcfaf4] relative svg-grab">
-          <svg id="genealogySvg" class="block"></svg>
+        <div class="card-actions">
+          <a class="btn-open btn-blue" href="./bible_artifact_v2.html">開啟工具 ↗</a>
+          <button type="button" class="btn-copy" onclick="copyToolLink('bible_artifact_v2.html', this)">複製連結</button>
         </div>
-      </div>
+      </article>
 
-      <!-- 視圖 C：人物總表與福音書家譜對照 (Table & Comparison View) -->
-      <div id="tableViewContainer" class="hidden w-full space-y-5">
-        <!-- 馬太福音 vs 路加福音家譜並排對照區 -->
-        <div class="w-full bg-white border border-parchment-300 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-4 border-b border-parchment-200">
-            <div>
-              <h2 class="font-serif text-lg font-bold text-parchment-900">《馬太福音 1 章》與《路加福音 3 章》基督家譜並排對照</h2>
-              <p class="text-xs text-parchment-800/80 mt-0.5">
-                大衛之後分為兩大路線：馬太福音經「所羅門」記載大衛王室合法繼承線（至約瑟）；路加福音經「拿單」追溯血統線（經馬利亞上溯至亞當）。點擊人物可開啟詳情。
-              </p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold shrink-0 self-start">
-              大衛 → 耶穌基督雙線對照
-            </span>
+      <!-- 工具 2：生命讀經進度表 -->
+      <article class="tool-card">
+        <div>
+          <div class="card-top">
+            <div class="icon-box icon-green" aria-hidden="true">📅</div>
+            <span class="tag">讀經計畫 · 進度追蹤</span>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- 馬太路線 -->
-            <div class="rounded-xl border border-royal-200 bg-royal-50/40 p-4">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="font-serif font-bold text-royal-800 text-sm">📘 馬太福音路線（太 1:6–16）</h3>
-                <span class="text-[11px] px-2 py-0.5 rounded bg-royal-100 text-royal-800 font-medium">君王合法繼承線 · 經所羅門</span>
-              </div>
-              <div id="matthewList" class="space-y-1.5 max-h-[360px] overflow-y-auto pr-1"></div>
-            </div>
-
-            <!-- 路加路線 -->
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="font-serif font-bold text-emerald-900 text-sm">📗 路加福音路線（路 3:23–31）</h3>
-                <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-medium">血統脈絡線 · 經拿單與馬利亞</span>
-              </div>
-              <div id="lukeList" class="space-y-1.5 max-h-[360px] overflow-y-auto pr-1"></div>
-            </div>
-          </div>
+          <h2>生命讀經 1,984 篇平衡閱讀進度表</h2>
+          <p>舊約 867 篇與新約 1,117 篇每日平衡搭配，一鍵直連臺灣福音書房線上閱讀並自動記錄進度。</p>
+          <ul class="feature-list">
+            <li>自訂 1～5 年讀經期程、起始日期與每週閱讀日</li>
+            <li>瀏覽器自動儲存勾選進度，支援 JSON 與 CSV 匯出／匯入備份</li>
+            <li>行動裝置與桌面雙版面最佳化，一鍵跳至今日或最近未讀</li>
+          </ul>
         </div>
-
-        <!-- 人物總表 -->
-        <div class="w-full bg-white border border-parchment-300 rounded-2xl shadow-sm overflow-hidden">
-          <div class="px-4 sm:px-6 py-3.5 border-b border-parchment-200 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-serif text-base font-bold text-parchment-900">聖經譜系人物總表</h2>
-            <span id="tableCountBadge" class="text-xs text-parchment-800 bg-parchment-100 px-2.5 py-1 rounded-full"></span>
-          </div>
-          <div class="w-full overflow-x-auto max-h-[520px]">
-            <table class="w-full min-w-full text-left border-collapse text-sm">
-              <thead class="bg-parchment-100 sticky top-0 z-10 text-xs uppercase text-parchment-800 border-b border-parchment-300">
-                <tr>
-                  <th class="py-2.5 px-4 font-semibold">世代</th>
-                  <th class="py-2.5 px-4 font-semibold">人物（中 / 英）</th>
-                  <th class="py-2.5 px-4 font-semibold">所屬時代</th>
-                  <th class="py-2.5 px-4 font-semibold">父親 / 源流</th>
-                  <th class="py-2.5 px-4 font-semibold">配偶與生平摘要</th>
-                  <th class="py-2.5 px-4 font-semibold">經文出處</th>
-                </tr>
-              </thead>
-              <tbody id="personTableBody" class="divide-y divide-parchment-200"></tbody>
-            </table>
-          </div>
+        <div class="card-actions">
+          <a class="btn-open btn-green" href="./life_study_tracker_v4.html">開啟工具 ↗</a>
+          <button type="button" class="btn-copy" onclick="copyToolLink('life_study_tracker_v4.html', this)">複製連結</button>
         </div>
-      </div>
+      </article>
+
+      <!-- 工具 3：列王記諸王對照圖 -->
+      <article class="tool-card">
+        <div>
+          <div class="card-top">
+            <div class="icon-box icon-amber" aria-hidden="true">👑</div>
+            <span class="tag">歷史軸線 · 諸王申言者</span>
+          </div>
+          <h2>列王記諸王對照圖</h2>
+          <p>以蛇形互動時間軸呈現南國猶大與北國以色列歷代君王在位年代、所屬王朝與同期申言者。</p>
+          <ul class="feature-list">
+            <li>同步對照南北兩國君王在位起訖年份（主前 931 至 586 年）</li>
+            <li>金色光暈標示行耶和華眼中看為正的猶大好王</li>
+            <li>滑鼠懸停即可查看朝代、同期先知與生平評價摘要</li>
+          </ul>
+        </div>
+        <div class="card-actions">
+          <a class="btn-open btn-amber" href="./列王記諸王對照圖.html">開啟工具 ↗</a>
+          <button type="button" class="btn-copy" onclick="copyToolLink('列王記諸王對照圖.html', this)">複製連結</button>
+        </div>
+      </article>
 
     </section>
 
-    <!-- 右側（手機版為下方）人物詳情面板 Detail Inspector -->
-    <aside id="detailInspector" class="w-full min-w-0 lg:sticky lg:top-[128px] bg-white border border-parchment-300 rounded-2xl shadow-sm overflow-hidden">
-      <div id="inspectorHeader" class="bg-gradient-to-r from-parchment-900 to-parchment-800 text-parchment-50 px-5 py-4">
-        <div class="flex items-center justify-between gap-2">
-          <span id="inspectorEraBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
-            受造族類
-          </span>
-          <span id="inspectorMainlineBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-royal-600 text-white">
-            ★ 救恩主線人物
-          </span>
-        </div>
-        <h2 id="inspectorTitle" class="font-serif text-xl font-bold mt-2 tracking-wide">亞當 (Adam)</h2>
-        <p id="inspectorSub" class="text-xs text-parchment-200 mt-0.5">第 1 代 · 人類始祖</p>
+    <!-- 分享主頁區塊 -->
+    <section class="share-box" aria-label="分享此頁面">
+      <div class="share-info">
+        <h3>🔗 分享工具集主頁給朋友</h3>
+        <p>複製下方 GitHub Pages 網址，即可在手機或電腦直接開啟所有聖經研讀工具。</p>
       </div>
-
-      <div id="inspectorBody" class="p-5 space-y-4 max-h-[calc(100vh-230px)] overflow-y-auto text-sm">
-        <!-- 動態填入詳情內容 -->
+      <div class="share-controls">
+        <code class="url-preview" id="siteUrlDisplay">https://paco1253.github.io/Bible/</code>
+        <button type="button" class="btn-copy" onclick="copySiteUrl(this)">📋 複製主頁網址</button>
       </div>
-    </aside>
-
+    </section>
   </main>
 
+  <footer>
+    <p>
+      GitHub Repository：
+      <a href="https://github.com/Paco1253/Bible" target="_blank" rel="noopener noreferrer">github.com/Paco1253/Bible</a>
+    </p>
+  </footer>
+
   <script>
-    // =========================================================================
-    // 1. 時代定義與結構化譜系資料庫 (JSON Nodes & Relationships)
-    // =========================================================================
-    const ERAS = {
-      creation: {
-        id: 'creation',
-        order: 1,
-        name: '受造族類（亞當至亞伯蘭）',
-        shortName: '受造族類',
-        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300'
-      },
-      patriarchs: {
-        id: 'patriarchs',
-        order: 2,
-        name: '蒙召族類（亞伯拉罕到大衛）',
-        shortName: '蒙召族類',
-        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300'
-      },
-      kingdom: {
-        id: 'kingdom',
-        order: 3,
-        name: '王國時代（大衛到遷徙巴比倫）',
-        shortName: '王國時代',
-        badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-300'
-      },
-      exile: {
-        id: 'exile',
-        order: 4,
-        name: '被擄歸回至基督（遷徙巴比倫到基督）',
-        shortName: '被擄至基督',
-        badgeClass: 'bg-rose-100 text-rose-900 border-rose-300'
+    const BASE_PAGES_URL = "https://paco1253.github.io/Bible/";
+
+    function getBaseUrl() {
+      if (window.location.protocol.startsWith("http")) {
+        return window.location.href.replace(/index\.html.*$/i, "").replace(/\/?$/, "/");
       }
-    };
-
-    const PERSONS = [
-      // ==================== 1. 受造族類：亞當至亞伯蘭 ====================
-      {
-        id: 'adam', parentId: null, gen: '第 1 代', zh: '亞當', en: 'Adam',
-        era: 'creation', mainline: true,
-        spouse: '夏娃 (Eve，眾生之母)', lifespan: '享壽 930 歲',
-        bio: '神按著自己的形像所造的第一個人，安置在伊甸園看守修理；因違背禁令犯罪，神應許「女人的後裔」要傷蛇的頭。',
-        refs: ['創世記 1–5 章', '歷代志上 1:1', '路加福音 3:38']
-      },
-      // 該隱支系
-      {
-        id: 'cain', parentId: 'adam', gen: '第 2 代', zh: '該隱', en: 'Cain',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '妻子（生以諾）', lifespan: '—',
-        bio: '亞當長子，種地的；因嫉妒殺害兄弟亞伯，受咒詛流離飄蕩，住在伊甸東邊挪得之地並建造第一座城。耶和華立記號，凡殺該隱的必遭報七倍。',
-        refs: ['創世記 4:1–17']
-      },
-      {
-        id: 'cain_enoch', parentId: 'cain', gen: '第 3 代', zh: '以諾（該隱之子）', en: 'Enoch',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '—', lifespan: '—',
-        bio: '該隱所生之子，該隱建造一座城，就按著他兒子以諾的名將那城叫做以諾。',
-        refs: ['創世記 4:17–18']
-      },
-      {
-        id: 'irad', parentId: 'cain_enoch', gen: '第 4 代', zh: '以拿', en: 'Irad',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '—', lifespan: '—', bio: '以諾之子，米戶雅利之父。', refs: ['創世記 4:18']
-      },
-      {
-        id: 'mehujael', parentId: 'irad', gen: '第 5 代', zh: '米戶雅利', en: 'Mehujael',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '—', lifespan: '—', bio: '以拿之子，瑪土撒利之父。', refs: ['創世記 4:18']
-      },
-      {
-        id: 'methushael', parentId: 'mehujael', gen: '第 6 代', zh: '瑪土撒利', en: 'Methushael',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '—', lifespan: '—', bio: '米戶雅利之子，拉麥之父。', refs: ['創世記 4:18']
-      },
-      {
-        id: 'cain_lamech', parentId: 'methushael', gen: '第 7 代', zh: '拉麥（該隱支系）', en: 'Lamech',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '亞大 (Adah)、洗拉 (Zillah)', lifespan: '—',
-        bio: '聖經記載首位娶兩妻者；作詩自誇「若殺該隱遭報七倍，殺拉麥必遭報七十七倍」。',
-        refs: ['創世記 4:19–24']
-      },
-      {
-        id: 'jabal', parentId: 'cain_lamech', gen: '第 8 代', zh: '雅八', en: 'Jabal',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '—', lifespan: '—', bio: '亞大所生，住帳棚、牧養牲畜之人的始祖。', refs: ['創世記 4:20']
-      },
-      {
-        id: 'jubal', parentId: 'cain_lamech', gen: '第 8 代', zh: '猶八', en: 'Jubal',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '—', lifespan: '—', bio: '亞大所生，一切彈琴吹簫之人的始祖。', refs: ['創世記 4:21']
-      },
-      {
-        id: 'tubal_cain', parentId: 'cain_lamech', gen: '第 8 代', zh: '土八該隱', en: 'Tubal-cain',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '—', lifespan: '—', bio: '洗拉所生，打造各樣銅鐵利器的匠人始祖。', refs: ['創世記 4:22']
-      },
-      {
-        id: 'naamah', parentId: 'cain_lamech', gen: '第 8 代', zh: '拿瑪', en: 'Naamah',
-        era: 'creation', mainline: false, lineTag: 'cain',
-        spouse: '—', lifespan: '—', bio: '洗拉所生之女，土八該隱的妹妹。', refs: ['創世記 4:22']
-      },
-      // 亞伯
-      {
-        id: 'abel', parentId: 'adam', gen: '第 2 代', zh: '亞伯', en: 'Abel',
-        era: 'creation', mainline: false,
-        spouse: '無（未留後裔）', lifespan: '遭兄長該隱殺害',
-        bio: '牧羊的，將羊群中頭生的和羊的脂油獻給耶和華，蒙神看中，卻被嫉妒的該隱殺害，成為第一位殉道義人。',
-        refs: ['創世記 4:2–8', '希伯來書 11:4']
-      },
-      // 塞特救恩主線
-      {
-        id: 'seth', parentId: 'adam', gen: '第 2 代', zh: '塞特', en: 'Seth',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '亞當 130 歲所生，享壽 912 歲',
-        bio: '神另立代替亞伯的兒子，延續應許後裔的敬虔世系。',
-        refs: ['創世記 4:25', '創世記 5:3–8', '路加福音 3:38']
-      },
-      {
-        id: 'enosh', parentId: 'seth', gen: '第 3 代', zh: '以挪士', en: 'Enosh',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '塞特 105 歲所生，享壽 905 歲',
-        bio: '從以挪士的時候起，人開始呼求耶和華的名。',
-        refs: ['創世記 4:26', '創世記 5:6–11']
-      },
-      {
-        id: 'kenan', parentId: 'enosh', gen: '第 4 代', zh: '該南', en: 'Kenan',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '以挪士 90 歲所生，享壽 910 歲',
-        bio: '洪水前先祖之一，瑪勒列之父。',
-        refs: ['創世記 5:9–14']
-      },
-      {
-        id: 'mahalalel', parentId: 'kenan', gen: '第 5 代', zh: '瑪勒列', en: 'Mahalalel',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '該南 70 歲所生，享壽 895 歲',
-        bio: '洪水前先祖之一，雅列之父。',
-        refs: ['創世記 5:12–17']
-      },
-      {
-        id: 'jared', parentId: 'mahalalel', gen: '第 6 代', zh: '雅列', en: 'Jared',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '瑪勒列 65 歲所生，享壽 962 歲',
-        bio: '聖經記載壽命第二長的先祖，敬虔先祖以諾之父。',
-        refs: ['創世記 5:15–20']
-      },
-      {
-        id: 'enoch', parentId: 'jared', gen: '第 7 代', zh: '以諾', en: 'Enoch',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '雅列 162 歲所生，在世 365 歲',
-        bio: '生瑪土撒拉之後，與神同行三百年，神將他取去，他就不在世了（未經歷死亡）。',
-        refs: ['創世記 5:18–24', '希伯來書 11:5', '猶大書 1:14']
-      },
-      {
-        id: 'methuselah', parentId: 'enoch', gen: '第 8 代', zh: '瑪土撒拉', en: 'Methuselah',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '以諾 65 歲所生，享壽 969 歲',
-        bio: '聖經中最高壽之人（969歲），其去世之年恰為大洪水降臨之年。',
-        refs: ['創世記 5:21–27']
-      },
-      {
-        id: 'lamech', parentId: 'methuselah', gen: '第 9 代', zh: '拉麥（塞特支系）', en: 'Lamech',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '瑪土撒拉 187 歲所生，享壽 777 歲',
-        bio: '挪亞之父，為兒子起名挪亞，盼望他能安慰人在受咒詛地上的勞苦。',
-        refs: ['創世記 5:25–31']
-      },
-      {
-        id: 'noah', parentId: 'lamech', gen: '第 10 代', zh: '挪亞', en: 'Noah',
-        era: 'creation', mainline: true,
-        spouse: '挪亞之妻', lifespan: '拉麥 182 歲所生，享壽 950 歲（600 歲進方舟）',
-        bio: '義人，在當時的世代是個完全人，與神同行；遵命建造方舟，全家八口度過大洪水，神與他立彩虹之約。',
-        refs: ['創世記 5:28–9:29']
-      },
-      {
-        id: 'nephilim', parentId: 'lamech', gen: '第 10 代（同時期）', zh: '拿非利人（上古英武有名之人）', en: 'Nephilim',
-        era: 'creation', mainline: false,
-        spouse: '—', lifespan: '洪水前世代',
-        bio: '神的兒子們和人的女子們交合生子，就是上古英武有名的人；當時地上罪惡極大。',
-        refs: ['創世記 6:1–4']
-      },
-      // 挪亞三子：閃、含、雅弗
-      {
-        id: 'shem', parentId: 'noah', gen: '第 11 代', zh: '閃', en: 'Shem',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '享壽 600 歲',
-        bio: '挪亞長子（或主要承繼者），希伯所有子孫之祖，耶和華被稱為「閃的神」。',
-        refs: ['創世記 9:26', '創世記 10:21–31', '創世記 11:10–11']
-      },
-      {
-        id: 'elam', parentId: 'shem', gen: '第 12 代', zh: '以攔', en: 'Elam',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '閃之子，以攔人始祖。', refs: ['創世記 10:22']
-      },
-      {
-        id: 'asshur', parentId: 'shem', gen: '第 12 代', zh: '亞述', en: 'Asshur',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '閃之子，亞述人始祖。', refs: ['創世記 10:22']
-      },
-      {
-        id: 'lud', parentId: 'shem', gen: '第 12 代', zh: '路德', en: 'Lud',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '閃之子，呂底亞族群始祖。', refs: ['創世記 10:22']
-      },
-      {
-        id: 'aram_shem', parentId: 'shem', gen: '第 12 代', zh: '亞蘭（閃之子）', en: 'Aram',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '閃之子，亞蘭人（敘利亞）始祖，生烏斯、戶勒、基帖、瑪施。', refs: ['創世記 10:22–23']
-      },
-      {
-        id: 'uz_aram', parentId: 'aram_shem', gen: '第 13 代', zh: '烏斯', en: 'Uz',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '亞蘭之子（約伯所居烏斯地之名源）。', refs: ['創世記 10:23']
-      },
-      {
-        id: 'hul', parentId: 'aram_shem', gen: '第 13 代', zh: '戶勒', en: 'Hul',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '亞蘭之子。', refs: ['創世記 10:23']
-      },
-      {
-        id: 'gether', parentId: 'aram_shem', gen: '第 13 代', zh: '基帖', en: 'Gether',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '亞蘭之子。', refs: ['創世記 10:23']
-      },
-      {
-        id: 'mash', parentId: 'aram_shem', gen: '第 13 代', zh: '瑪施', en: 'Mash',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '亞蘭之子（《代上》1:17 作米設）。', refs: ['創世記 10:23']
-      },
-      // 閃至亞伯蘭主線
-      {
-        id: 'arpachshad', parentId: 'shem', gen: '第 12 代', zh: '亞法撒', en: 'Arpachshad',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '閃 100 歲（洪水後二年）所生，享壽 438 歲',
-        bio: '閃的後裔主線，沙拉之父。',
-        refs: ['創世記 11:10–13']
-      },
-      {
-        id: 'shelah_shem', parentId: 'arpachshad', gen: '第 13 代', zh: '沙拉', en: 'Shelah',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '亞法撒 35 歲所生，享壽 433 歲',
-        bio: '希伯之父（七十士譯本與《路加福音》3:36 在此間記有該南）。',
-        refs: ['創世記 11:12–15', '路加福音 3:35–36']
-      },
-      {
-        id: 'eber', parentId: 'shelah_shem', gen: '第 14 代', zh: '希伯', en: 'Eber',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '沙拉 30 歲所生，享壽 464 歲',
-        bio: '「希伯來人 (Hebrews)」名稱之源，生法勒與約坍。',
-        refs: ['創世記 10:25', '創世記 11:14–17']
-      },
-      {
-        id: 'peleg', parentId: 'eber', gen: '第 15 代', zh: '法勒', en: 'Peleg',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '希伯 34 歲所生，享壽 239 歲',
-        bio: '「法勒」意為「分開」，因為那時（巴別塔事件）人才分地居住。',
-        refs: ['創世記 10:25', '創世記 11:16–19']
-      },
-      {
-        id: 'joktan', parentId: 'eber', gen: '第 15 代', zh: '約坍', en: 'Joktan',
-        era: 'creation', mainline: false,
-        spouse: '—', lifespan: '—',
-        bio: '希伯次子，生亞摩答、沙列、哈薩瑪非、耶拉、哈多蘭、烏薩、德拉、俄巴路、亞比瑪利、示巴、阿斐、哈腓拉、約巴等十三族（阿拉伯南部諸族）。',
-        refs: ['創世記 10:25–30']
-      },
-      {
-        id: 'reu', parentId: 'peleg', gen: '第 16 代', zh: '拉吳', en: 'Reu',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '法勒 30 歲所生，享壽 239 歲',
-        bio: '西鹿之父。',
-        refs: ['創世記 11:18–21']
-      },
-      {
-        id: 'serug', parentId: 'reu', gen: '第 17 代', zh: '西鹿', en: 'Serug',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '拉吳 32 歲所生，享壽 230 歲',
-        bio: '拿鶴之父。',
-        refs: ['創世記 11:20–23']
-      },
-      {
-        id: 'nahor_sr', parentId: 'serug', gen: '第 18 代', zh: '拿鶴（他拉之父）', en: 'Nahor',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '西鹿 30 歲所生，享壽 148 歲',
-        bio: '他拉之父，亞伯拉罕的祖父。',
-        refs: ['創世記 11:22–25']
-      },
-      {
-        id: 'terah', parentId: 'nahor_sr', gen: '第 19 代', zh: '他拉', en: 'Terah',
-        era: 'creation', mainline: true,
-        spouse: '—', lifespan: '拿鶴 29 歲所生，享壽 205 歲',
-        bio: '生亞伯蘭、拿鶴、哈蘭；原居迦勒底的吾珥，帶領家族遷往迦南途中停居哈蘭並逝世於該地。',
-        refs: ['創世記 11:24–32']
-      },
-      {
-        id: 'abram_early', parentId: 'terah', gen: '第 20 代', zh: '亞伯蘭（後改名亞伯拉罕）', en: 'Abram / Abraham',
-        era: 'creation', mainline: true,
-        spouse: '撒萊 (Sarai)', lifespan: '他拉 70 歲後所生（詳細見「蒙召族類」）',
-        bio: '蒙神呼召離開本地、本族、父家前往迦南，開啟「蒙召族類」的救恩新紀元。受造族類樹狀譜系至此為止，其後裔請見「2. 蒙召族類」。',
-        refs: ['創世記 11:26–12:4']
-      },
-      {
-        id: 'nahor_jr', parentId: 'terah', gen: '第 20 代', zh: '拿鶴（亞伯蘭兄弟）', en: 'Nahor',
-        era: 'creation', mainline: false,
-        spouse: '密迦 (Milcah)、妾流瑪 (Reumah)', lifespan: '—',
-        bio: '居於美索不達米亞的拿鶴城，生彼土利（利百加與拉班之父），成為以撒與雅各母族的源頭。',
-        refs: ['創世記 11:27–29', '創世記 22:20–24']
-      },
-      {
-        id: 'haran', parentId: 'terah', gen: '第 20 代', zh: '哈蘭', en: 'Haran',
-        era: 'creation', mainline: false,
-        spouse: '—', lifespan: '早逝於迦勒底的吾珥',
-        bio: '生羅得、密迦、亦迦，在他拉之先死在迦勒底的吾珥。',
-        refs: ['創世記 11:27–29']
-      },
-      {
-        id: 'lot', parentId: 'haran', gen: '第 21 代', zh: '羅得', en: 'Lot',
-        era: 'creation', mainline: false,
-        spouse: '羅得之妻（在逃離所多瑪時回頭變鹽柱）', lifespan: '—',
-        bio: '隨叔父亞伯蘭進入迦南，後遷居所多瑪；蒙天使搭救脫離天火毀滅，其二女分別生摩押與便亞米。',
-        refs: ['創世記 13:1–13', '創世記 19:1–38']
-      },
-      // 含與雅弗（列國支系摘要）
-      {
-        id: 'ham', parentId: 'noah', gen: '第 11 代', zh: '含', en: 'Ham',
-        era: 'creation', mainline: false,
-        spouse: '—', lifespan: '—',
-        bio: '挪亞之子，迦南之父；其後裔分布於非洲與迦南地，生古實、麥西、弗、迦南。',
-        refs: ['創世記 9:22–27', '創世記 10:6–20']
-      },
-      {
-        id: 'cush', parentId: 'ham', gen: '第 12 代', zh: '古實', en: 'Cush',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—',
-        bio: '含之子，生西巴、哈腓拉、撒弗他、拉瑪（生示巴、底但）、撒弗提迦，又生英雄寧錄。',
-        refs: ['創世記 10:6–8']
-      },
-      {
-        id: 'nimrod', parentId: 'cush', gen: '第 13 代', zh: '寧錄', en: 'Nimrod',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—',
-        bio: '地上最早的勇士，在耶和華面前是個英勇的獵戶；國的起頭是示拿地的巴別、以力、亞甲、甲尼，後往亞述建造尼尼微大城。',
-        refs: ['創世記 10:8–12']
-      },
-      {
-        id: 'mizraim', parentId: 'ham', gen: '第 12 代', zh: '麥西（埃及之祖）', en: 'Mizraim',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—',
-        bio: '含之子，埃及諸族之祖，生路低人、亞拿米人、利哈比人、拿弗土希人、帕斯魯細人、迦斯路希人（非利士人從此而出）、迦斐託人。',
-        refs: ['創世記 10:6, 13–14']
-      },
-      {
-        id: 'put', parentId: 'ham', gen: '第 12 代', zh: '弗', en: 'Put',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—', bio: '含之子（北非利比亞族群之祖）。', refs: ['創世記 10:6']
-      },
-      {
-        id: 'canaan', parentId: 'ham', gen: '第 12 代', zh: '迦南', en: 'Canaan',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—',
-        bio: '含之子，受祖父挪亞預言咒詛；生西頓、赫，以及耶布斯人、亞摩利人、革迦撒人、希未人、亞基人、西尼人、亞瓦底人、洗瑪利人、哈馬人。',
-        refs: ['創世記 9:25', '創世記 10:15–19']
-      },
-      {
-        id: 'japheth', parentId: 'noah', gen: '第 11 代', zh: '雅弗', en: 'Japheth',
-        era: 'creation', mainline: false,
-        spouse: '—', lifespan: '—',
-        bio: '挪亞之子，眾海島與歐亞北方諸族之祖；生歌篾、瑪各、瑪代、雅完、土巴、米設、提拉。',
-        refs: ['創世記 9:27', '創世記 10:2–5']
-      },
-      {
-        id: 'gomer', parentId: 'japheth', gen: '第 12 代', zh: '歌篾', en: 'Gomer',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—',
-        bio: '雅弗之子，生亞實基拿、利法、陀迦瑪。', refs: ['創世記 10:2–3']
-      },
-      {
-        id: 'javan', parentId: 'japheth', gen: '第 12 代', zh: '雅完', en: 'Javan',
-        era: 'creation', mainline: false, spouse: '—', lifespan: '—',
-        bio: '雅弗之子（希臘愛奧尼亞諸族之祖），生以利沙、他施、基提人、羅單人。', refs: ['創世記 10:2, 4']
-      },
-
-      // ==================== 2. 蒙召族類：亞伯拉罕到大衛 ====================
-      {
-        id: 'abraham', parentId: 'abram_early', gen: '蒙召第 1 代', zh: '亞伯拉罕', en: 'Abraham',
-        era: 'patriarchs', mainline: true,
-        spouse: '撒拉 (Sarah，享壽 127 歲)、夏甲 (Hagar，埃及使女)、基土拉 (Keturah)', lifespan: '99 歲受割禮，享壽 175 歲',
-        bio: '信心之父！妻子撒萊由神更名為撒拉（享壽 127 歲），另納使女夏甲及再娶基土拉；99 歲受割禮，享壽 175 歲。神與他立永約，應許萬國必因他的後裔得福。',
-        refs: ['創世記 12–25 章', '羅馬書 4 章', '加拉太書 3:16', '馬太福音 1:1–2']
-      },
-      // --- 以實瑪利十二子與瑪哈拉 ---
-      {
-        id: 'ishmael', parentId: 'abraham', gen: '蒙召第 2 代', zh: '以實瑪利', en: 'Ishmael',
-        era: 'patriarchs', mainline: false,
-        spouse: '埃及女子', lifespan: '亞伯蘭 86 歲時與夏甲所生，享壽 137 歲',
-        bio: '亞伯蘭八十六歲時與夏甲所生，享壽一百三十七歲，成為十二族長之父。',
-        refs: ['創世記 16:15', '創世記 25:12–18']
-      },
-      { id: 'nebaioth', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '尼拜約', en: 'Nebaioth', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利長子，妹妹巴實抹嫁與以掃。', refs: ['創世記 25:13', '創世記 36:3'] },
-      { id: 'kedar', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '基達', en: 'Kedar', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利次子。', refs: ['創世記 25:13'] },
-      { id: 'adbeel', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '亞德別', en: 'Adbeel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:13'] },
-      { id: 'mibsam', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '米比衫', en: 'Mibsam', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:13'] },
-      { id: 'mishma', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '米施瑪', en: 'Mishma', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:14'] },
-      { id: 'dumah', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '度瑪', en: 'Dumah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:14'] },
-      { id: 'massa', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '瑪撒', en: 'Massa', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:14'] },
-      { id: 'hadad', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '哈大', en: 'Hadad', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:15'] },
-      { id: 'tema', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '提瑪', en: 'Tema', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:15'] },
-      { id: 'jetur', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '伊突', en: 'Jetur', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:15'] },
-      { id: 'naphish', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '拿非施', en: 'Naphish', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:15'] },
-      { id: 'kedemah', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '基底瑪', en: 'Kedemah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以實瑪利之子。', refs: ['創世記 25:15'] },
-      { id: 'mahalath', parentId: 'ishmael', gen: '蒙召第 3 代', zh: '瑪哈拉', en: 'Mahalath', era: 'patriarchs', mainline: false, spouse: '以掃 (Esau)', lifespan: '—', bio: '以實瑪利之女，嫁與以掃為妻。', refs: ['創世記 28:9'] },
-
-      // --- 基土拉所生六子 ---
-      { id: 'zimran', parentId: 'abraham', gen: '蒙召第 2 代', zh: '心蘭', en: 'Zimran', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '基土拉所生', bio: '亞伯拉罕與基土拉所生之子。', refs: ['創世記 25:2'] },
-      { id: 'jokshan', parentId: 'abraham', gen: '蒙召第 2 代', zh: '約珊', en: 'Jokshan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '基土拉所生', bio: '亞伯拉罕與基土拉所生，生示巴與底但。', refs: ['創世記 25:2–3'] },
-      { id: 'sheba_jokshan', parentId: 'jokshan', gen: '蒙召第 3 代', zh: '示巴（約珊之子）', en: 'Sheba', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '約珊之子。', refs: ['創世記 25:3'] },
-      { id: 'dedan_jokshan', parentId: 'jokshan', gen: '蒙召第 3 代', zh: '底但（約珊之子）', en: 'Dedan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '約珊之子，生亞書利人、利都是人、利烏米人。', refs: ['創世記 25:3'] },
-      { id: 'asshurim', parentId: 'dedan_jokshan', gen: '蒙召第 4 代', zh: '亞書利人', en: 'Asshurim', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底但後裔。', refs: ['創世記 25:3'] },
-      { id: 'letushim', parentId: 'dedan_jokshan', gen: '蒙召第 4 代', zh: '利都是人', en: 'Letushim', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底但後裔。', refs: ['創世記 25:3'] },
-      { id: 'leummim', parentId: 'dedan_jokshan', gen: '蒙召第 4 代', zh: '利烏米人', en: 'Leummim', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底但後裔。', refs: ['創世記 25:3'] },
-      { id: 'medan', parentId: 'abraham', gen: '蒙召第 2 代', zh: '米但', en: 'Medan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '基土拉所生', bio: '亞伯拉罕與基土拉所生之子。', refs: ['創世記 25:2'] },
-      { id: 'midian', parentId: 'abraham', gen: '蒙召第 2 代', zh: '米甸', en: 'Midian', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '基土拉所生', bio: '亞伯拉罕與基土拉所生，米甸人始祖，生五子。', refs: ['創世記 25:2, 4'] },
-      { id: 'ephah', parentId: 'midian', gen: '蒙召第 3 代', zh: '以法', en: 'Ephah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '米甸之子。', refs: ['創世記 25:4'] },
-      { id: 'epher', parentId: 'midian', gen: '蒙召第 3 代', zh: '以弗', en: 'Epher', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '米甸之子。', refs: ['創世記 25:4'] },
-      { id: 'hanoch_midian', parentId: 'midian', gen: '蒙召第 3 代', zh: '哈諾（米甸之子）', en: 'Hanoch', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '米甸之子。', refs: ['創世記 25:4'] },
-      { id: 'abida', parentId: 'midian', gen: '蒙召第 3 代', zh: '亞比大', en: 'Abida', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '米甸之子。', refs: ['創世記 25:4'] },
-      { id: 'eldaah', parentId: 'midian', gen: '蒙召第 3 代', zh: '以勒大', en: 'Eldaah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '米甸之子。', refs: ['創世記 25:4'] },
-      { id: 'ishbak', parentId: 'abraham', gen: '蒙召第 2 代', zh: '伊施巴', en: 'Ishbak', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '基土拉所生', bio: '亞伯拉罕與基土拉所生之子。', refs: ['創世記 25:2'] },
-      { id: 'shuah', parentId: 'abraham', gen: '蒙召第 2 代', zh: '書亞', en: 'Shuah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '基土拉所生', bio: '亞伯拉罕與基土拉所生之子。', refs: ['創世記 25:2'] },
-
-      // --- 以撒與以掃支系 ---
-      {
-        id: 'isaac', parentId: 'abraham', gen: '蒙召第 2 代', zh: '以撒', en: 'Isaac',
-        era: 'patriarchs', mainline: true,
-        spouse: '利百加 (Rebekah，彼土利之女)', lifespan: '亞伯拉罕 100 歲時與撒拉所生，40 歲娶妻，享壽 180 歲',
-        bio: '神所應許的獨生愛子，在摩利亞山順服獻祭預表基督；承受亞伯拉罕的產業與約。',
-        refs: ['創世記 21–27 章', '創世記 35:27–29']
-      },
-      {
-        id: 'esau', parentId: 'isaac', gen: '蒙召第 3 代', zh: '以掃（以東）', en: 'Esau / Edom',
-        era: 'patriarchs', mainline: false, lineTag: 'esau',
-        spouse: '猶滴 (Judith)、巴實抹 (Basemath)、亞大 (Adah)、阿何利巴瑪 (Oholibamah)、瑪哈拉 (Mahalath)', lifespan: '以撒 60 歲時所生（長子）',
-        bio: '又稱以東 (Edom)；40 歲娶赫人比利之女猶滴與以倫之女巴實抹（創 26:34），又娶以倫之女亞大、亞拿之女阿何利巴瑪、以實瑪利之女巴實抹（創 36:2–3）。遷居西珥山成為以東人之祖。',
-        refs: ['創世記 25:25–34', '創世記 26:34', '創世記 36 章']
-      },
-      { id: 'eliphaz', parentId: 'esau', gen: '蒙召第 4 代', zh: '以利法', en: 'Eliphaz', era: 'patriarchs', mainline: false, spouse: '亞大所生；妾亭納 (Timna)', lifespan: '—', bio: '以掃與亞大所生之子。', refs: ['創世記 36:4, 10–12'] },
-      { id: 'teman', parentId: 'eliphaz', gen: '蒙召第 5 代', zh: '提幔', en: 'Teman', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利法之子。', refs: ['創世記 36:11'] },
-      { id: 'omar', parentId: 'eliphaz', gen: '蒙召第 5 代', zh: '阿抹', en: 'Omar', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利法之子。', refs: ['創世記 36:11'] },
-      { id: 'zepho', parentId: 'eliphaz', gen: '蒙召第 5 代', zh: '洗玻', en: 'Zepho', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利法之子。', refs: ['創世記 36:11'] },
-      { id: 'gatam', parentId: 'eliphaz', gen: '蒙召第 5 代', zh: '迦坦', en: 'Gatam', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利法之子。', refs: ['創世記 36:11'] },
-      { id: 'kenaz', parentId: 'eliphaz', gen: '蒙召第 5 代', zh: '基納斯', en: 'Kenaz', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利法之子。', refs: ['創世記 36:11'] },
-      { id: 'amalek', parentId: 'eliphaz', gen: '蒙召第 5 代', zh: '亞瑪力', en: 'Amalek', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '妾亭納 (Timna) 所生', bio: '以利法與妾亭納所生，亞瑪力人之祖。', refs: ['創世記 36:12'] },
-      { id: 'clan_korah', parentId: 'eliphaz', gen: '蒙召第 5 代', zh: '可拉族（以利法支系）', en: 'Clan Korah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利法支系所出之可拉族長。', refs: ['創世記 36:16'] },
-      { id: 'reuel_esau', parentId: 'esau', gen: '蒙召第 4 代', zh: '流珥（以掃之子）', en: 'Reuel', era: 'patriarchs', mainline: false, spouse: '巴實抹所生', lifespan: '—', bio: '以掃與巴實抹所生之子。', refs: ['創世記 36:4, 13'] },
-      { id: 'nahath', parentId: 'reuel_esau', gen: '蒙召第 5 代', zh: '拿哈', en: 'Nahath', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '流珥之子。', refs: ['創世記 36:13'] },
-      { id: 'zerah_esau', parentId: 'reuel_esau', gen: '蒙召第 5 代', zh: '謝拉（流珥之子）', en: 'Zerah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '流珥之子。', refs: ['創世記 36:13'] },
-      { id: 'shammah', parentId: 'reuel_esau', gen: '蒙召第 5 代', zh: '沙瑪', en: 'Shammah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '流珥之子。', refs: ['創世記 36:13'] },
-      { id: 'mizzah', parentId: 'reuel_esau', gen: '蒙召第 5 代', zh: '米撒', en: 'Mizzah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '流珥之子。', refs: ['創世記 36:13'] },
-      { id: 'jeush', parentId: 'esau', gen: '蒙召第 4 代', zh: '耶烏施', en: 'Jeush', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '阿何利巴瑪所生', bio: '以掃與阿何利巴瑪所生之子。', refs: ['創世記 36:5, 14'] },
-      { id: 'jalam', parentId: 'esau', gen: '蒙召第 4 代', zh: '雅蘭（以掃之子）', en: 'Jalam', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '阿何利巴瑪所生', bio: '以掃與阿何利巴瑪所生之子。', refs: ['創世記 36:5, 14'] },
-      { id: 'korah_esau', parentId: 'esau', gen: '蒙召第 4 代', zh: '可拉（阿何利巴瑪所生）', en: 'Korah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '阿何利巴瑪所生', bio: '以掃與阿何利巴瑪所生之子。', refs: ['創世記 36:5, 14'] },
-
-      // --- 雅各（以色列）與十二支派完整子孫 ---
-      {
-        id: 'jacob', parentId: 'isaac', gen: '蒙召第 3 代', zh: '雅各（以色列）', en: 'Jacob / Israel',
-        era: 'patriarchs', mainline: true,
-        spouse: '利亞 (Leah)、拉結 (Rachel)、辟拉 (Bilhah，拉結使女)、悉帕 (Zilpah，利亞使女)', lifespan: '以撒 60 歲時所生，享壽 147 歲',
-        bio: '抓住神應許的先祖，在雅博渡口與神較力得勝，由神改名為以色列 (Israel)。生十二子一女，成為以色列十二支派始祖。',
-        refs: ['創世記 25–49 章']
-      },
-      // 1. 流便支派
-      { id: 'reuben', parentId: 'jacob', gen: '蒙召第 4 代', zh: '流便（長子支派）', en: 'Reuben', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '利亞所生', bio: '雅各長子，因污穢父親的床失去長子名分。', refs: ['創世記 29:32', '創世記 46:9', '民數記 26:5–9'] },
-      { id: 'hanoch_reuben', parentId: 'reuben', gen: '蒙召第 5 代', zh: '哈諾（流便之子）', en: 'Hanoch', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '流便之子。', refs: ['創世記 46:9'] },
-      { id: 'pallu', parentId: 'reuben', gen: '蒙召第 5 代', zh: '法路', en: 'Pallu', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '流便之子，以利押之父。', refs: ['創世記 46:9', '民數記 26:8'] },
-      { id: 'eliab', parentId: 'pallu', gen: '蒙召第 6 代', zh: '以利押', en: 'Eliab', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '法路之子，生尼母利、大坍、亞比蘭。', refs: ['民數記 26:8–9'] },
-      { id: 'nemuel_reuben', parentId: 'eliab', gen: '蒙召第 7 代', zh: '尼母利', en: 'Nemuel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利押之子。', refs: ['民數記 26:9'] },
-      { id: 'dathan', parentId: 'eliab', gen: '蒙召第 7 代', zh: '大坍', en: 'Dathan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利押之子，曾與可拉、亞比蘭一同背叛摩西與亞倫，地開口吞滅他們。', refs: ['民數記 16:1–33', '民數記 26:9'] },
-      { id: 'abiram', parentId: 'eliab', gen: '蒙召第 7 代', zh: '亞比蘭', en: 'Abiram', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利押之子，與大坍一同背叛摩西。', refs: ['民數記 16:1–33', '民數記 26:9'] },
-      { id: 'hezron_reuben', parentId: 'reuben', gen: '蒙召第 5 代', zh: '希斯倫（流便之子）', en: 'Hezron', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '流便之子。', refs: ['創世記 46:9'] },
-      { id: 'carmi', parentId: 'reuben', gen: '蒙召第 5 代', zh: '迦米', en: 'Carmi', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '流便之子。', refs: ['創世記 46:9'] },
-
-      // 2. 西緬支派
-      { id: 'simeon', parentId: 'jacob', gen: '蒙召第 4 代', zh: '西緬（西緬支派）', en: 'Simeon', era: 'patriarchs', mainline: false, spouse: '包含迦南女子', lifespan: '利亞所生次子', bio: '雅各次子。', refs: ['創世記 29:33', '創世記 46:10'] },
-      { id: 'jemuel', parentId: 'simeon', gen: '蒙召第 5 代', zh: '耶母利（又稱尼母利）', en: 'Jemuel / Nemuel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西緬之子。', refs: ['創世記 46:10', '民數記 26:12'] },
-      { id: 'jamin', parentId: 'simeon', gen: '蒙召第 5 代', zh: '雅憫', en: 'Jamin', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西緬之子。', refs: ['創世記 46:10'] },
-      { id: 'ohad', parentId: 'simeon', gen: '蒙召第 5 代', zh: '阿轄', en: 'Ohad', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西緬之子。', refs: ['創世記 46:10'] },
-      { id: 'jachin', parentId: 'simeon', gen: '蒙召第 5 代', zh: '雅斤', en: 'Jachin', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西緬之子。', refs: ['創世記 46:10'] },
-      { id: 'zohar', parentId: 'simeon', gen: '蒙召第 5 代', zh: '瑣轄', en: 'Zohar', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西緬之子。', refs: ['創世記 46:10'] },
-      { id: 'zerah_simeon', parentId: 'simeon', gen: '蒙召第 5 代', zh: '謝拉（西緬之子）', en: 'Zerah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西緬之子。', refs: ['民數記 26:13'] },
-      { id: 'shaul', parentId: 'simeon', gen: '蒙召第 5 代', zh: '掃羅（西緬之子）', en: 'Shaul', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '迦南女子所生', bio: '西緬與迦南女子所生之子。', refs: ['創世記 46:10'] },
-
-      // 3. 利未支派
-      {
-        id: 'levi', parentId: 'jacob', gen: '蒙召第 4 代', zh: '利未（祭司利未支派）', en: 'Levi',
-        era: 'patriarchs', mainline: false,
-        spouse: '—', lifespan: '利亞所生三子，享壽 137 歲',
-        bio: '利亞所生，享壽一百三十七歲；神揀選利未支派分別為聖事奉會幕與聖殿。',
-        refs: ['創世記 29:34', '出埃及記 6:16–25', '民數記 3 章']
-      },
-      { id: 'gershon', parentId: 'levi', gen: '蒙召第 5 代', zh: '革順', en: 'Gershon', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '利未長子，生立尼與示每。', refs: ['出埃及記 6:17'] },
-      { id: 'libni', parentId: 'gershon', gen: '蒙召第 6 代', zh: '立尼', en: 'Libni', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '革順之子。', refs: ['出埃及記 6:17'] },
-      { id: 'shimei_gershon', parentId: 'gershon', gen: '蒙召第 6 代', zh: '示每', en: 'Shimei', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '革順之子。', refs: ['出埃及記 6:17'] },
-
-      { id: 'kohath', parentId: 'levi', gen: '蒙召第 5 代', zh: '哥轄', en: 'Kohath', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '享壽 133 歲', bio: '利未次子，哥轄活了一百三十三歲，負責抬約櫃與聖所至聖之物。', refs: ['出埃及記 6:18'] },
-      { id: 'amram', parentId: 'kohath', gen: '蒙召第 6 代', zh: '暗蘭', en: 'Amram', era: 'patriarchs', mainline: false, spouse: '約基別 (Jochebed)', lifespan: '享壽 137 歲', bio: '娶姑母約基別為妻，生米利暗、亞倫、摩西。', refs: ['出埃及記 6:20'] },
-      { id: 'miriam', parentId: 'amram', gen: '蒙召第 7 代', zh: '米利暗', en: 'Miriam', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '女先知', bio: '暗蘭與約基別之女，摩西與亞倫的姊姊；過紅海後帶領以色列婦女擊鼓跳舞讚美神。', refs: ['出埃及記 15:20–21', '民數記 26:59'] },
-      { id: 'aaron', parentId: 'amram', gen: '蒙召第 7 代', zh: '亞倫（第一位大祭司）', en: 'Aaron', era: 'patriarchs', mainline: false, spouse: '以利沙巴 (Elisheba，亞米拿達之女)', lifespan: '享壽 123 歲', bio: '娶猶大支派亞米拿達之女以利沙巴為妻，成為以色列首位大祭司。', refs: ['出埃及記 6:23', '出埃及記 28:1'] },
-      { id: 'nadab', parentId: 'aaron', gen: '蒙召第 8 代', zh: '拿答', en: 'Nadab', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞倫長子，因在耶和華面前獻上凡火被火燒滅。', refs: ['出埃及記 6:23', '利未記 10:1–2'] },
-      { id: 'abihu', parentId: 'aaron', gen: '蒙召第 8 代', zh: '亞比戶', en: 'Abihu', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞倫次子，與拿答一同獻凡火而死。', refs: ['出埃及記 6:23', '利未記 10:1–2'] },
-      { id: 'eleazar_aaron', parentId: 'aaron', gen: '蒙召第 8 代', zh: '以利亞撒', en: 'Eleazar', era: 'patriarchs', mainline: false, spouse: '普鐵的一個女兒', lifespan: '—', bio: '娶普鐵的一個女兒為妻，接續亞倫作大祭司，生非尼哈。', refs: ['出埃及記 6:25', '民數記 20:25–28'] },
-      { id: 'phinehas', parentId: 'eleazar_aaron', gen: '蒙召第 9 代', zh: '非尼哈', en: 'Phinehas', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以利亞撒之子，在什亭因以神忌邪的心止息瘟疫，蒙神賜平安的約與永遠祭司職任。', refs: ['出埃及記 6:25', '民數記 25:7–13'] },
-      { id: 'ithamar', parentId: 'aaron', gen: '蒙召第 8 代', zh: '以他瑪', en: 'Ithamar', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞倫第四子，協助管理會幕器皿。', refs: ['出埃及記 6:23', '出埃及記 38:21'] },
-      { id: 'moses', parentId: 'amram', gen: '蒙召第 7 代', zh: '摩西（律法頒布者與先知）', en: 'Moses', era: 'patriarchs', mainline: false, spouse: '西玻拉 (Zipporah，米甸人流珥之女)', lifespan: '享壽 120 歲', bio: '娶米甸人流珥的女兒西玻拉為妻；帶領以色列人出埃及、頒布律法，生革舜與以利以謝。', refs: ['出埃及記 2–40 章', '申命記 34:5–12'] },
-      { id: 'gershom', parentId: 'moses', gen: '蒙召第 8 代', zh: '革舜', en: 'Gershom', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '摩西長子，意為「我在外邦作了寄居的」。', refs: ['出埃及記 2:22', '出埃及記 18:3'] },
-      { id: 'eliezer_moses', parentId: 'moses', gen: '蒙召第 8 代', zh: '以利以謝（摩西之子）', en: 'Eliezer', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '摩西次子，意為「我父親的神幫助了我」。', refs: ['出埃及記 18:4'] },
-
-      { id: 'izhar', parentId: 'kohath', gen: '蒙召第 6 代', zh: '以斯哈', en: 'Izhar', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '哥轄之子，生可拉、尼斐、細基利。', refs: ['出埃及記 6:18, 21'] },
-      { id: 'korah_levi', parentId: 'izhar', gen: '蒙召第 7 代', zh: '可拉（利未支派）', en: 'Korah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以斯哈之子，生亞惜、以利加拿、亞比亞撒；因嫉妒祭司職任領頭背叛摩西而遭審判，但其眾子沒有死亡並成為聖殿詩班（可拉後裔）。', refs: ['出埃及記 6:21, 24', '民數記 16 章', '民數記 26:11'] },
-      { id: 'assir', parentId: 'korah_levi', gen: '蒙召第 8 代', zh: '亞惜', en: 'Assir', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '可拉之子。', refs: ['出埃及記 6:24'] },
-      { id: 'elkanah_korah', parentId: 'korah_levi', gen: '蒙召第 8 代', zh: '以利加拿', en: 'Elkanah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '可拉之子。', refs: ['出埃及記 6:24'] },
-      { id: 'abiasaph', parentId: 'korah_levi', gen: '蒙召第 8 代', zh: '亞比亞撒', en: 'Abiasaph', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '可拉之子。', refs: ['出埃及記 6:24'] },
-      { id: 'nepheg', parentId: 'izhar', gen: '蒙召第 7 代', zh: '尼斐', en: 'Nepheg', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以斯哈之子。', refs: ['出埃及記 6:21'] },
-      { id: 'zichri', parentId: 'izhar', gen: '蒙召第 7 代', zh: '細基利', en: 'Zichri', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以斯哈之子。', refs: ['出埃及記 6:21'] },
-      { id: 'hebron_levi', parentId: 'kohath', gen: '蒙召第 6 代', zh: '希伯倫（哥轄之子）', en: 'Hebron', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '哥轄之子。', refs: ['出埃及記 6:18'] },
-      { id: 'uzziel', parentId: 'kohath', gen: '蒙召第 6 代', zh: '烏薛', en: 'Uzziel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '哥轄之子。', refs: ['出埃及記 6:18'] },
-
-      { id: 'merari', parentId: 'levi', gen: '蒙召第 5 代', zh: '米拉利', en: 'Merari', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '利未第三子，生抹利與母示。', refs: ['出埃及記 6:19'] },
-      { id: 'mahli', parentId: 'merari', gen: '蒙召第 6 代', zh: '抹利', en: 'Mahli', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '米拉利之子。', refs: ['出埃及記 6:19'] },
-      { id: 'mushi', parentId: 'merari', gen: '蒙召第 6 代', zh: '母示', en: 'Mushi', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '米拉利之子。', refs: ['出埃及記 6:19'] },
-      { id: 'jochebed', parentId: 'levi', gen: '蒙召第 5 代', zh: '約基別', en: 'Jochebed', era: 'patriarchs', mainline: false, spouse: '暗蘭 (Amram)', lifespan: '利未在埃及所生之女', bio: '利未在埃及所生之女，嫁與暗蘭為妻，是摩西、亞倫、米利暗的母親。', refs: ['出埃及記 6:20', '民數記 26:59'] },
-
-      // 4. 猶大救恩主線至大衛（蒙召族類終點）
-      {
-        id: 'judah', parentId: 'jacob', gen: '蒙召第 4 代', zh: '猶大（君王支派）', en: 'Judah',
-        era: 'patriarchs', mainline: true,
-        spouse: '書亞 (Shua) 的女兒、兒媳他瑪 (Tamar)', lifespan: '利亞所生第四子',
-        bio: '娶書亞的女兒為妻，生珥、俄南、示拉；後從兒媳他瑪氏生雙胞胎法勒斯與謝拉。雅各預言「圭必不離猶大」。',
-        refs: ['創世記 38 章', '創世記 49:8–10', '馬太福音 1:2–3']
-      },
-      { id: 'er', parentId: 'judah', gen: '蒙召第 5 代', zh: '珥', en: 'Er', era: 'patriarchs', mainline: false, spouse: '他瑪 (Tamar)', lifespan: '遭耶和華擊殺', bio: '猶大長子，娶他瑪為妻，在耶和華眼中看為惡，耶和華就叫他死了。', refs: ['創世記 38:6–7'] },
-      { id: 'onan', parentId: 'judah', gen: '蒙召第 5 代', zh: '俄南', en: 'Onan', era: 'patriarchs', mainline: false, spouse: '他瑪 (Tamar)', lifespan: '遭耶和華擊殺', bio: '猶大次子，不肯為兄長立後，在耶和華眼中看為惡，耶和華也叫他死了。', refs: ['創世記 38:8–10'] },
-      { id: 'shelah_judah', parentId: 'judah', gen: '蒙召第 5 代', zh: '示拉（猶大之子）', en: 'Shelah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '猶大第三子，書亞之女所生。', refs: ['創世記 38:5, 11'] },
-      {
-        id: 'perez', parentId: 'judah', gen: '蒙召第 5 代', zh: '法勒斯', en: 'Perez',
-        era: 'patriarchs', mainline: true,
-        spouse: '—', lifespan: '猶大從他瑪氏所生',
-        bio: '猶大從他瑪氏所生之雙胞胎長子，意為「突破」，生希斯倫與哈母勒。',
-        refs: ['創世記 38:27–30', '路得記 4:18']
-      },
-      { id: 'hamul', parentId: 'perez', gen: '蒙召第 6 代', zh: '哈母勒', en: 'Hamul', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '法勒斯之子，隨雅各下埃及的七十人之一。', refs: ['創世記 46:12'] },
-      { id: 'zerah_judah', parentId: 'judah', gen: '蒙召第 5 代', zh: '謝拉（猶大之子）', en: 'Zerah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '猶大從他瑪氏所生', bio: '猶大從他瑪氏所生之雙胞胎次子，出生時手上繫有紅線。', refs: ['創世記 38:30', '馬太福音 1:3'] },
-      {
-        id: 'hezron', parentId: 'perez', gen: '蒙召第 6 代', zh: '希斯倫', en: 'Hezron',
-        era: 'patriarchs', mainline: true,
-        spouse: '—', lifespan: '隨雅各下埃及的七十人之一',
-        bio: '法勒斯長子，亞蘭之父。',
-        refs: ['創世記 46:12', '路得記 4:18–19']
-      },
-      {
-        id: 'ram', parentId: 'hezron', gen: '蒙召第 7 代', zh: '亞蘭（希斯倫之子）', en: 'Ram / Aram',
-        era: 'patriarchs', mainline: true,
-        spouse: '—', lifespan: '埃及寄居時期',
-        bio: '希斯倫之子，亞米拿達之父。',
-        refs: ['路得記 4:19', '歷代志上 2:9']
-      },
-      {
-        id: 'amminadab', parentId: 'ram', gen: '蒙召第 8 代', zh: '亞米拿達', en: 'Amminadab',
-        era: 'patriarchs', mainline: true,
-        spouse: '—', lifespan: '出埃及時期',
-        bio: '生拿順與女兒以利沙巴（嫁與大祭司亞倫為妻）。',
-        refs: ['出埃及記 6:23', '路得記 4:19–20']
-      },
-      { id: 'elisheba', parentId: 'amminadab', gen: '蒙召第 9 代', zh: '以利沙巴', en: 'Elisheba', era: 'patriarchs', mainline: false, spouse: '大祭司亞倫 (Aaron)', lifespan: '—', bio: '亞米拿達之女，拿順的妹妹，嫁與大祭司亞倫為妻。', refs: ['出埃及記 6:23'] },
-      {
-        id: 'nahshon', parentId: 'amminadab', gen: '蒙召第 9 代', zh: '拿順', en: 'Nahshon',
-        era: 'patriarchs', mainline: true,
-        spouse: '—', lifespan: '曠野時期',
-        bio: '出埃及曠野行軍時猶大支派的首領。',
-        refs: ['民數記 1:7', '路得記 4:20']
-      },
-      {
-        id: 'salmon', parentId: 'nahshon', gen: '蒙召第 10 代', zh: '撒門', en: 'Salmon',
-        era: 'patriarchs', mainline: true,
-        spouse: '喇合 (Rahab)', lifespan: '進入迦南時期',
-        bio: '娶耶利哥歸信女子喇合氏，生波阿斯。',
-        refs: ['路得記 4:20–21', '馬太福音 1:5']
-      },
-      {
-        id: 'boaz', parentId: 'salmon', gen: '蒙召第 11 代', zh: '波阿斯', en: 'Boaz',
-        era: 'patriarchs', mainline: true,
-        spouse: '路得 (Ruth，摩押女子)', lifespan: '士師時代',
-        bio: '喇合氏所生，娶摩押女子路得氏為妻，盡至近親屬贖業之責，生俄備得。',
-        refs: ['路得記 2–4 章', '馬太福音 1:5']
-      },
-      {
-        id: 'obed', parentId: 'boaz', gen: '蒙召第 12 代', zh: '俄備得', en: 'Obed',
-        era: 'patriarchs', mainline: true,
-        spouse: '—', lifespan: '士師時代末期',
-        bio: '波阿斯與路得氏所生，耶西之父、大衛王之祖父。',
-        refs: ['路得記 4:17, 21–22', '馬太福音 1:5']
-      },
-      {
-        id: 'jesse', parentId: 'obed', gen: '蒙召第 13 代', zh: '耶西', en: 'Jesse',
-        era: 'patriarchs', mainline: true,
-        spouse: '—', lifespan: '撒母耳時期',
-        bio: '伯利恆人，大衛王之父。',
-        refs: ['撒母耳記上 16:1–13', '以賽亞書 11:1']
-      },
-      {
-        id: 'david_early', parentId: 'jesse', gen: '蒙召第 14 代 · 王國起點', zh: '大衛（蒙召族類終點／王國時代起始）', en: 'David',
-        era: 'patriarchs', mainline: true,
-        spouse: '米甲、亞比該、拔示巴等', lifespan: '作王 40 年',
-        bio: '耶西之子，受膏為以色列君王；在「2. 蒙召族類」作為時代銜接終點，其王室與家譜脈絡請切換至「3. 王國時代」。',
-        refs: ['撒母耳記上 16 章', '撒母耳記下 5–7 章', '路得記 4:22']
-      },
-
-      // 5. 但支派
-      { id: 'dan', parentId: 'jacob', gen: '蒙召第 4 代', zh: '但（但支派）', en: 'Dan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '辟拉所生', bio: '雅各與拉結使女辟拉所生，生戶伸（又稱書含）。', refs: ['創世記 30:6', '創世記 46:23'] },
-      { id: 'hushim', parentId: 'dan', gen: '蒙召第 5 代', zh: '戶伸（又稱書含）', en: 'Hushim / Shuham', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '但之子（《民數記》26:42 作書含）。', refs: ['創世記 46:23', '民數記 26:42'] },
-
-      // 6. 拿弗他利支派
-      { id: 'naphtali', parentId: 'jacob', gen: '蒙召第 4 代', zh: '拿弗他利（拿弗他利支派）', en: 'Naphtali', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '辟拉所生', bio: '雅各與拉結使女辟拉所生，生四子。', refs: ['創世記 30:8', '創世記 46:24'] },
-      { id: 'jahzeel', parentId: 'naphtali', gen: '蒙召第 5 代', zh: '雅薛', en: 'Jahzeel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '拿弗他利之子。', refs: ['創世記 46:24'] },
-      { id: 'guni', parentId: 'naphtali', gen: '蒙召第 5 代', zh: '沽尼', en: 'Guni', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '拿弗他利之子。', refs: ['創世記 46:24'] },
-      { id: 'jezer', parentId: 'naphtali', gen: '蒙召第 5 代', zh: '耶色', en: 'Jezer', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '拿弗他利之子。', refs: ['創世記 46:24'] },
-      { id: 'shillem', parentId: 'naphtali', gen: '蒙召第 5 代', zh: '示冷', en: 'Shillem', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '拿弗他利之子。', refs: ['創世記 46:24'] },
-
-      // 7. 迦得支派
-      { id: 'gad', parentId: 'jacob', gen: '蒙召第 4 代', zh: '迦得（迦得支派）', en: 'Gad', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '悉帕所生', bio: '雅各與利亞使女悉帕所生，生七子。', refs: ['創世記 30:11', '創世記 46:16'] },
-      { id: 'ziphion', parentId: 'gad', gen: '蒙召第 5 代', zh: '洗非芸（又稱洗分）', en: 'Ziphion / Zephon', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '迦得之子。', refs: ['創世記 46:16', '民數記 26:15'] },
-      { id: 'haggi', parentId: 'gad', gen: '蒙召第 5 代', zh: '哈基', en: 'Haggi', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '迦得之子。', refs: ['創世記 46:16'] },
-      { id: 'shuni', parentId: 'gad', gen: '蒙召第 5 代', zh: '書尼', en: 'Shuni', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '迦得之子。', refs: ['創世記 46:16'] },
-      { id: 'ezbon', parentId: 'gad', gen: '蒙召第 5 代', zh: '以斯本', en: 'Ezbon', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '迦得之子。', refs: ['創世記 46:16'] },
-      { id: 'eri', parentId: 'gad', gen: '蒙召第 5 代', zh: '以利', en: 'Eri', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '迦得之子。', refs: ['創世記 46:16'] },
-      { id: 'arodi', parentId: 'gad', gen: '蒙召第 5 代', zh: '亞羅底', en: 'Arodi', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '迦得之子。', refs: ['創世記 46:16'] },
-      { id: 'areli', parentId: 'gad', gen: '蒙召第 5 代', zh: '亞列利', en: 'Areli', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '迦得之子。', refs: ['創世記 46:16'] },
-
-      // 8. 亞設支派
-      { id: 'asher', parentId: 'jacob', gen: '蒙召第 4 代', zh: '亞設（亞設支派）', en: 'Asher', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '悉帕所生', bio: '雅各與利亞使女悉帕所生，生四子一女（西拉）。', refs: ['創世記 30:13', '創世記 46:17'] },
-      { id: 'imnah', parentId: 'asher', gen: '蒙召第 5 代', zh: '音拿', en: 'Imnah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞設之子。', refs: ['創世記 46:17'] },
-      { id: 'ishvah', parentId: 'asher', gen: '蒙召第 5 代', zh: '亦施瓦', en: 'Ishvah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞設之子。', refs: ['創世記 46:17'] },
-      { id: 'ishvi', parentId: 'asher', gen: '蒙召第 5 代', zh: '亦施韋', en: 'Ishvi', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞設之子。', refs: ['創世記 46:17'] },
-      { id: 'beriah_asher', parentId: 'asher', gen: '蒙召第 5 代', zh: '比利亞', en: 'Beriah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞設之子，生希別與瑪結。', refs: ['創世記 46:17'] },
-      { id: 'heber_beriah', parentId: 'beriah_asher', gen: '蒙召第 6 代', zh: '希別（比利亞之子）', en: 'Heber', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '比利亞之子。', refs: ['創世記 46:17'] },
-      { id: 'malchiel', parentId: 'beriah_asher', gen: '蒙召第 6 代', zh: '瑪結', en: 'Malchiel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '比利亞之子。', refs: ['創世記 46:17'] },
-      { id: 'serah', parentId: 'asher', gen: '蒙召第 5 代', zh: '西拉（亞設之女）', en: 'Serah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞設的女兒（眾兄弟的妹妹），隨族下埃及。', refs: ['創世記 46:17', '民數記 26:46'] },
-
-      // 9. 以薩迦支派
-      { id: 'issachar', parentId: 'jacob', gen: '蒙召第 4 代', zh: '以薩迦（以薩迦支派）', en: 'Issachar', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '利亞所生第五子', bio: '利亞所生，生四子。', refs: ['創世記 30:18', '創世記 46:13'] },
-      { id: 'tola', parentId: 'issachar', gen: '蒙召第 5 代', zh: '陀拉', en: 'Tola', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以薩迦之子。', refs: ['創世記 46:13'] },
-      { id: 'puvah', parentId: 'issachar', gen: '蒙召第 5 代', zh: '普瓦', en: 'Puvah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以薩迦之子。', refs: ['創世記 46:13'] },
-      { id: 'iob', parentId: 'issachar', gen: '蒙召第 5 代', zh: '約伯（以薩迦之子）', en: 'Iob / Jashub', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以薩迦之子（《民數記》26:24 作雅述）。', refs: ['創世記 46:13'] },
-      { id: 'shimron', parentId: 'issachar', gen: '蒙召第 5 代', zh: '伸侖', en: 'Shimron', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以薩迦之子。', refs: ['創世記 46:13'] },
-
-      // 10. 西布倫支派
-      { id: 'zebulun', parentId: 'jacob', gen: '蒙召第 4 代', zh: '西布倫（西布倫支派）', en: 'Zebulun', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '利亞所生第六子', bio: '利亞所生，生三子。', refs: ['創世記 30:20', '創世記 46:14'] },
-      { id: 'sered', parentId: 'zebulun', gen: '蒙召第 5 代', zh: '西烈', en: 'Sered', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西布倫之子。', refs: ['創世記 46:14'] },
-      { id: 'elon_zebulun', parentId: 'zebulun', gen: '蒙召第 5 代', zh: '以倫（西布倫之子）', en: 'Elon', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西布倫之子。', refs: ['創世記 46:14'] },
-      { id: 'jahleel', parentId: 'zebulun', gen: '蒙召第 5 代', zh: '雅利', en: 'Jahleel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西布倫之子。', refs: ['創世記 46:14'] },
-
-      // 11. 底拿
-      { id: 'dinah', parentId: 'jacob', gen: '蒙召第 4 代', zh: '底拿', en: 'Dinah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '利亞所生之女', bio: '雅各與利亞所生之女，在示劍地為示劍所玷污，引發西緬與利未屠城事件。', refs: ['創世記 30:21', '創世記 34 章'] },
-
-      // 12. 約瑟支派
-      {
-        id: 'joseph_ot', parentId: 'jacob', gen: '蒙召第 4 代', zh: '約瑟（埃及宰相，得雙倍產業）', en: 'Joseph',
-        era: 'patriarchs', mainline: false,
-        spouse: '亞西納 (Asenath，安城祭司波提非拉之女)', lifespan: '享壽 110 歲',
-        bio: '拉結所生長子，娶安城祭司波提非拉的女兒亞西納為妻，享壽一百一十歲；二子瑪拿西與以法蓮列入以色列十二支派。',
-        refs: ['創世記 37–50 章', '創世記 41:45, 50–52']
-      },
-      { id: 'manasseh_tribe', parentId: 'joseph_ot', gen: '蒙召第 5 代', zh: '瑪拿西（瑪拿西支派）', en: 'Manasseh', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '約瑟長子', bio: '約瑟在埃及所生長子，生瑪吉。', refs: ['創世記 41:51', '民數記 26:29'] },
-      { id: 'machir', parentId: 'manasseh_tribe', gen: '蒙召第 6 代', zh: '瑪吉', en: 'Machir', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '瑪拿西之子，基列之父。', refs: ['民數記 26:29'] },
-      { id: 'gilead', parentId: 'machir', gen: '蒙召第 7 代', zh: '基列', en: 'Gilead', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '瑪吉之子，生伊以謝、希勒、亞斯烈、示劍、示米大、希弗。', refs: ['民數記 26:29–32'] },
-      { id: 'iezer', parentId: 'gilead', gen: '蒙召第 8 代', zh: '伊以謝', en: 'Iezer', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '基列之子。', refs: ['民數記 26:30'] },
-      { id: 'helek', parentId: 'gilead', gen: '蒙召第 8 代', zh: '希勒', en: 'Helek', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '基列之子。', refs: ['民數記 26:30'] },
-      { id: 'asriel', parentId: 'gilead', gen: '蒙召第 8 代', zh: '亞斯烈', en: 'Asriel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '基列之子。', refs: ['民數記 26:31'] },
-      { id: 'shechem_gilead', parentId: 'gilead', gen: '蒙召第 8 代', zh: '示劍（基列之子）', en: 'Shechem', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '基列之子。', refs: ['民數記 26:31'] },
-      { id: 'shemida', parentId: 'gilead', gen: '蒙召第 8 代', zh: '示米大', en: 'Shemida', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '基列之子。', refs: ['民數記 26:32'] },
-      { id: 'hepher', parentId: 'gilead', gen: '蒙召第 8 代', zh: '希弗', en: 'Hepher', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '基列之子，西羅非哈之父。', refs: ['民數記 26:32–33'] },
-      { id: 'zelophehad', parentId: 'hepher', gen: '蒙召第 9 代', zh: '西羅非哈', en: 'Zelophehad', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '沒有兒子，有五個女兒', bio: '希弗之子，沒有兒子，只有瑪拉、挪阿、曷拉、密迦、得撒五個女兒；她們在摩西面前勇敢求產業，促成女子繼承產業之律例。', refs: ['民數記 26:33', '民數記 27:1–11'] },
-      { id: 'mahlah', parentId: 'zelophehad', gen: '蒙召第 10 代', zh: '瑪拉（西羅非哈長女）', en: 'Mahlah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西羅非哈女兒之一，與姊妹一同承受父親產業。', refs: ['民數記 27:1'] },
-      { id: 'noah_daughter', parentId: 'zelophehad', gen: '蒙召第 10 代', zh: '挪阿（西羅非哈之女）', en: 'Noah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西羅非哈女兒之一。', refs: ['民數記 27:1'] },
-      { id: 'hoglah', parentId: 'zelophehad', gen: '蒙召第 10 代', zh: '曷拉', en: 'Hoglah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西羅非哈女兒之一。', refs: ['民數記 27:1'] },
-      { id: 'milcah_zelophehad', parentId: 'zelophehad', gen: '蒙召第 10 代', zh: '密迦（西羅非哈之女）', en: 'Milcah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西羅非哈女兒之一。', refs: ['民數記 27:1'] },
-      { id: 'tirzah', parentId: 'zelophehad', gen: '蒙召第 10 代', zh: '得撒', en: 'Tirzah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西羅非哈女兒之一。', refs: ['民數記 27:1'] },
-
-      { id: 'ephraim', parentId: 'joseph_ot', gen: '蒙召第 5 代', zh: '以法蓮（以法蓮支派）', en: 'Ephraim', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '約瑟次子', bio: '約瑟次子，蒙祖父雅各立在瑪拿西以上承受長子之福，生書提拉、比結、他罕。', refs: ['創世記 48:13–20', '民數記 26:35'] },
-      { id: 'shuthelah', parentId: 'ephraim', gen: '蒙召第 6 代', zh: '書提拉', en: 'Shuthelah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以法蓮之子，以蘭之父。', refs: ['民數記 26:35–36'] },
-      { id: 'eran', parentId: 'shuthelah', gen: '蒙召第 7 代', zh: '以蘭（書提拉之子）', en: 'Eran', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '書提拉之子。', refs: ['民數記 26:36'] },
-      { id: 'becher_ephraim', parentId: 'ephraim', gen: '蒙召第 6 代', zh: '比結（以法蓮之子）', en: 'Becher', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以法蓮之子。', refs: ['民數記 26:35'] },
-      { id: 'tahan', parentId: 'ephraim', gen: '蒙召第 6 代', zh: '他罕', en: 'Tahan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以法蓮之子。', refs: ['民數記 26:35'] },
-
-      // 13. 便雅憫支派
-      { id: 'benjamin', parentId: 'jacob', gen: '蒙召第 4 代', zh: '便雅憫（便雅憫支派）', en: 'Benjamin', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '拉結所生幼子', bio: '雅各與拉結所生幼子，生十子（比拉、比結、亞實別、基拉、乃幔、以希、羅實、母平、戶平、亞勒）。', refs: ['創世記 35:16–18', '創世記 46:21', '民數記 26:38–40'] },
-      { id: 'bela_benjamin', parentId: 'benjamin', gen: '蒙召第 5 代', zh: '比拉（便雅憫之子）', en: 'Bela', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '便雅憫長子，生亞勒與乃幔。', refs: ['創世記 46:21', '民數記 26:40'] },
-      { id: 'ard_bela', parentId: 'bela_benjamin', gen: '蒙召第 6 代', zh: '亞勒', en: 'Ard', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '比拉之子（《創世記》46:21 亦列為便雅憫眾子之一）。', refs: ['民數記 26:40'] },
-      { id: 'naaman_bela', parentId: 'bela_benjamin', gen: '蒙召第 6 代', zh: '乃幔', en: 'Naaman', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '比拉之子（《創世記》46:21 亦列為便雅憫眾子之一）。', refs: ['民數記 26:40'] },
-      { id: 'becher_benjamin', parentId: 'benjamin', gen: '蒙召第 5 代', zh: '比結（便雅憫之子）', en: 'Becher', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '便雅憫之子。', refs: ['創世記 46:21'] },
-      { id: 'ashbel', parentId: 'benjamin', gen: '蒙召第 5 代', zh: '亞實別', en: 'Ashbel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '便雅憫之子。', refs: ['創世記 46:21'] },
-      { id: 'gera', parentId: 'benjamin', gen: '蒙召第 5 代', zh: '基拉', en: 'Gera', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '便雅憫之子。', refs: ['創世記 46:21'] },
-      { id: 'ehi', parentId: 'benjamin', gen: '蒙召第 5 代', zh: '以希', en: 'Ehi', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '便雅憫之子。', refs: ['創世記 46:21'] },
-      { id: 'rosh', parentId: 'benjamin', gen: '蒙召第 5 代', zh: '羅實', en: 'Rosh', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '便雅憫之子。', refs: ['創世記 46:21'] },
-      { id: 'muppim', parentId: 'benjamin', gen: '蒙召第 5 代', zh: '母平', en: 'Muppim', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '便雅憫之子。', refs: ['創世記 46:21'] },
-      { id: 'huppim', parentId: 'benjamin', gen: '蒙召第 5 代', zh: '戶平', en: 'Huppim', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '便雅憫之子。', refs: ['創世記 46:21'] },
-
-      // --- 拿鶴支線 ---
-      {
-        id: 'nahor_patriarch_root', parentId: null, extraParents: ['terah'], gen: '亞伯拉罕同輩', zh: '拿鶴（他拉之子，亞伯拉罕兄弟）', en: 'Nahor',
-        era: 'patriarchs', mainline: false,
-        spouse: '密迦 (Milcah，哈蘭之女)、妾流瑪 (Reumah)', lifespan: '—',
-        bio: '妻子密迦（哈蘭的女兒）生八子，妾流瑪生四子，共十二子；孫女利百加嫁與以撒，曾孫女利亞、拉結嫁與雅各。',
-        refs: ['創世記 22:20–24']
-      },
-      { id: 'uz_nahor', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '烏斯（拿鶴長子）', en: 'Uz', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '密迦所生', bio: '拿鶴與密迦所生長子。', refs: ['創世記 22:21'] },
-      { id: 'buz', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '布斯', en: 'Buz', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '密迦所生', bio: '拿鶴與密迦所生次子。', refs: ['創世記 22:21'] },
-      { id: 'kemuel', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '基母利', en: 'Kemuel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '密迦所生', bio: '拿鶴與密迦所生，亞蘭之父。', refs: ['創世記 22:21'] },
-      { id: 'aram_kemuel', parentId: 'kemuel', gen: '拿鶴第 3 代', zh: '亞蘭（基母利之子）', en: 'Aram', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '基母利之子。', refs: ['創世記 22:21'] },
-      { id: 'chesed', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '基薛', en: 'Chesed', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '密迦所生', bio: '拿鶴與密迦所生。', refs: ['創世記 22:22'] },
-      { id: 'hazo', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '哈瑣', en: 'Hazo', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '密迦所生', bio: '拿鶴與密迦所生。', refs: ['創世記 22:22'] },
-      { id: 'pildash', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '必達', en: 'Pildash', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '密迦所生', bio: '拿鶴與密迦所生。', refs: ['創世記 22:22'] },
-      { id: 'jidlaph', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '益拉', en: 'Jidlaph', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '密迦所生', bio: '拿鶴與密迦所生。', refs: ['創世記 22:22'] },
-      { id: 'bethuel', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '彼土利', en: 'Bethuel', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '密迦所生', bio: '拿鶴與密迦所生第八子，拉班與利百加之父。', refs: ['創世記 22:22–23', '創世記 24:15'] },
-      { id: 'laban', parentId: 'bethuel', gen: '拿鶴第 3 代', zh: '拉班', en: 'Laban', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '彼土利之子，利百加的哥哥，利亞與拉結的父親。', refs: ['創世記 24:29', '創世記 29:16'] },
-      { id: 'leah', parentId: 'laban', gen: '拿鶴第 4 代', zh: '利亞', en: 'Leah', era: 'patriarchs', mainline: false, spouse: '雅各 (Jacob)', lifespan: '—', bio: '拉班長女，嫁與雅各為妻，生流便、西緬、利未、猶大、以薩迦、西布倫與女兒底拿。', refs: ['創世記 29:16–35', '創世記 30:17–21'] },
-      { id: 'rachel', parentId: 'laban', gen: '拿鶴第 4 代', zh: '拉結', en: 'Rachel', era: 'patriarchs', mainline: false, spouse: '雅各 (Jacob)', lifespan: '—', bio: '拉班幼女，嫁與雅各為妻，生約瑟與便雅憫。', refs: ['創世記 29:16–28', '創世記 30:22–24', '創世記 35:16–19'] },
-      { id: 'rebekah', parentId: 'bethuel', gen: '拿鶴第 3 代', zh: '利百加', en: 'Rebekah', era: 'patriarchs', mainline: false, spouse: '以撒 (Isaac)', lifespan: '—', bio: '彼土利之女，嫁與以撒為妻，生雙胞胎以掃與雅各。', refs: ['創世記 24 章', '創世記 25:21–26'] },
-      { id: 'tebah', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '提八', en: 'Tebah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '妾流瑪所生', bio: '拿鶴與妾流瑪所生。', refs: ['創世記 22:24'] },
-      { id: 'gaham', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '迦含', en: 'Gaham', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '妾流瑪所生', bio: '拿鶴與妾流瑪所生。', refs: ['創世記 22:24'] },
-      { id: 'tahash', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '他轄', en: 'Tahash', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '妾流瑪所生', bio: '拿鶴與妾流瑪所生。', refs: ['創世記 22:24'] },
-      { id: 'maacah_nahor', parentId: 'nahor_patriarch_root', gen: '拿鶴第 2 代', zh: '瑪迦（拿鶴之子）', en: 'Maacah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '妾流瑪所生', bio: '拿鶴與妾流瑪所生。', refs: ['創世記 22:24'] },
-
-      // --- 哈蘭支線 ---
-      {
-        id: 'haran_patriarch_root', parentId: null, extraParents: ['terah'], gen: '亞伯拉罕同輩', zh: '哈蘭（他拉之子，羅得之父）', en: 'Haran',
-        era: 'patriarchs', mainline: false,
-        spouse: '—', lifespan: '早逝於迦勒底的吾珥',
-        bio: '生羅得、密迦、亦迦。',
-        refs: ['創世記 11:27–29']
-      },
-      { id: 'lot_patriarch', parentId: 'haran_patriarch_root', gen: '哈蘭第 2 代', zh: '羅得', en: 'Lot', era: 'patriarchs', mainline: false, spouse: '羅得之妻', lifespan: '—', bio: '隨叔父亞伯拉罕進迦南，蒙天使搭救離開所多瑪；與二女分別生摩押與便亞米。', refs: ['創世記 19:30–38'] },
-      { id: 'moab', parentId: 'lot_patriarch', gen: '哈蘭第 3 代', zh: '摩押', en: 'Moab', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '與大女兒所生', bio: '羅得與大女兒所生，是摩押人始祖（路得即出於摩押）。', refs: ['創世記 19:37'] },
-      { id: 'ben_ammi', parentId: 'lot_patriarch', gen: '哈蘭第 3 代', zh: '便亞米', en: 'Ben-ammi', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '與小女兒所生', bio: '羅得與小女兒所生，是亞捫人始祖。', refs: ['創世記 19:38'] },
-      { id: 'milcah_haran', parentId: 'haran_patriarch_root', gen: '哈蘭第 2 代', zh: '密迦（哈蘭之女）', en: 'Milcah', era: 'patriarchs', mainline: false, spouse: '拿鶴 (Nahor)', lifespan: '—', bio: '哈蘭之女，嫁與叔父拿鶴為妻。', refs: ['創世記 11:29'] },
-      { id: 'iscah', parentId: 'haran_patriarch_root', gen: '哈蘭第 2 代', zh: '亦迦', en: 'Iscah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '哈蘭之女。', refs: ['創世記 11:29'] },
-
-      // --- 何利人西珥支線 ---
-      {
-        id: 'seir_horite', parentId: null, gen: '西珥山原住民', zh: '何利人西珥', en: 'Seir the Horite',
-        era: 'patriarchs', mainline: false,
-        spouse: '—', lifespan: '以東西珥山原有居民',
-        bio: '以東未遷入前西珥山原有居民的首領，生七子（羅坍、朔巴、祭便、亞拿、底順、以察、底珊）與女兒亭納。',
-        refs: ['創世記 36:20–30']
-      },
-      { id: 'lotan', parentId: 'seir_horite', gen: '西珥第 2 代', zh: '羅坍', en: 'Lotan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西珥之子，生何利與希幔。', refs: ['創世記 36:20, 22'] },
-      { id: 'hori', parentId: 'lotan', gen: '西珥第 3 代', zh: '何利', en: 'Hori', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '羅坍之子。', refs: ['創世記 36:22'] },
-      { id: 'heman_lotan', parentId: 'lotan', gen: '西珥第 3 代', zh: '希幔', en: 'Heman', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '羅坍之子。', refs: ['創世記 36:22'] },
-      { id: 'shobal', parentId: 'seir_horite', gen: '西珥第 2 代', zh: '朔巴', en: 'Shobal', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西珥之子，生亞勒文、瑪拿轄、以巴錄、示玻、阿南。', refs: ['創世記 36:20, 23'] },
-      { id: 'alvan', parentId: 'shobal', gen: '西珥第 3 代', zh: '亞勒文', en: 'Alvan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '朔巴之子。', refs: ['創世記 36:23'] },
-      { id: 'manahath', parentId: 'shobal', gen: '西珥第 3 代', zh: '瑪拿轄', en: 'Manahath', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '朔巴之子。', refs: ['創世記 36:23'] },
-      { id: 'ebal_shobal', parentId: 'shobal', gen: '西珥第 3 代', zh: '以巴錄', en: 'Ebal', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '朔巴之子。', refs: ['創世記 36:23'] },
-      { id: 'shepho', parentId: 'shobal', gen: '西珥第 3 代', zh: '示玻', en: 'Shepho', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '朔巴之子。', refs: ['創世記 36:23'] },
-      { id: 'onam', parentId: 'shobal', gen: '西珥第 3 代', zh: '阿南', en: 'Onam', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '朔巴之子。', refs: ['創世記 36:23'] },
-      { id: 'zibeon', parentId: 'seir_horite', gen: '西珥第 2 代', zh: '祭便', en: 'Zibeon', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西珥之子，生亞雅與亞拿。', refs: ['創世記 36:20, 24'] },
-      { id: 'aiah', parentId: 'zibeon', gen: '西珥第 3 代', zh: '亞雅', en: 'Aiah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '祭便之子。', refs: ['創世記 36:24'] },
-      { id: 'anah_zibeon', parentId: 'zibeon', gen: '西珥第 3 代', zh: '亞拿（祭便之子）', en: 'Anah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '祭便之子（在曠野牧放驢時遇見溫泉），生底順與女兒阿何利巴瑪。', refs: ['創世記 36:24–25'] },
-      { id: 'dishon_anah', parentId: 'anah_zibeon', gen: '西珥第 4 代', zh: '底順（亞拿之子）', en: 'Dishon', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '亞拿之子，生欣但、伊是班、益蘭、基蘭。', refs: ['創世記 36:25–26'] },
-      { id: 'hemdan', parentId: 'dishon_anah', gen: '西珥第 5 代', zh: '欣但', en: 'Hemdan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底順之子。', refs: ['創世記 36:26'] },
-      { id: 'eshban', parentId: 'dishon_anah', gen: '西珥第 5 代', zh: '伊是班', en: 'Eshban', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底順之子。', refs: ['創世記 36:26'] },
-      { id: 'ithran', parentId: 'dishon_anah', gen: '西珥第 5 代', zh: '益蘭', en: 'Ithran', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底順之子。', refs: ['創世記 36:26'] },
-      { id: 'cheran', parentId: 'dishon_anah', gen: '西珥第 5 代', zh: '基蘭', en: 'Cheran', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底順之子。', refs: ['創世記 36:26'] },
-      { id: 'oholibamah_seir', parentId: 'anah_zibeon', gen: '西珥第 4 代', zh: '阿何利巴瑪', en: 'Oholibamah', era: 'patriarchs', mainline: false, spouse: '以掃 (Esau)', lifespan: '—', bio: '亞拿的女兒，嫁與以掃為妻。', refs: ['創世記 36:2, 25'] },
-      { id: 'anah_seir', parentId: 'seir_horite', gen: '西珥第 2 代', zh: '亞拿（西珥之子）', en: 'Anah', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西珥之子。', refs: ['創世記 36:20'] },
-      { id: 'dishon_seir', parentId: 'seir_horite', gen: '西珥第 2 代', zh: '底順（西珥之子）', en: 'Dishon', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西珥之子。', refs: ['創世記 36:21'] },
-      { id: 'ezer_seir', parentId: 'seir_horite', gen: '西珥第 2 代', zh: '以察', en: 'Ezer', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西珥之子，生辟罕、撒番、亞干。', refs: ['創世記 36:21, 27'] },
-      { id: 'bilhan', parentId: 'ezer_seir', gen: '西珥第 3 代', zh: '辟罕', en: 'Bilhan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以察之子。', refs: ['創世記 36:27'] },
-      { id: 'zaavan', parentId: 'ezer_seir', gen: '西珥第 3 代', zh: '撒番', en: 'Zaavan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以察之子。', refs: ['創世記 36:27'] },
-      { id: 'akan', parentId: 'ezer_seir', gen: '西珥第 3 代', zh: '亞干', en: 'Akan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '以察之子。', refs: ['創世記 36:27'] },
-      { id: 'dishan', parentId: 'seir_horite', gen: '西珥第 2 代', zh: '底珊', en: 'Dishan', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '西珥之子，生烏斯與亞蘭。', refs: ['創世記 36:21, 28'] },
-      { id: 'uz_dishan', parentId: 'dishan', gen: '西珥第 3 代', zh: '烏斯（底珊之子）', en: 'Uz', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底珊之子。', refs: ['創世記 36:28'] },
-      { id: 'aran', parentId: 'dishan', gen: '西珥第 3 代', zh: '亞蘭（底珊之子）', en: 'Aran', era: 'patriarchs', mainline: false, spouse: '—', lifespan: '—', bio: '底珊之子。', refs: ['創世記 36:28'] },
-      { id: 'timna_seir', parentId: 'seir_horite', gen: '西珥第 2 代', zh: '亭納', en: 'Timna', era: 'patriarchs', mainline: false, spouse: '以利法 (Eliphaz，為妾)', lifespan: '羅坍的妹妹', bio: '女，羅坍的妹妹，作以掃長子以利法的妾，生亞瑪力。', refs: ['創世記 36:12, 22'] },
-
-      // --- 以東諸王（比珥與比拉） ---
-      {
-        id: 'beor_edom', parentId: null, gen: '以東早期君王', zh: '比珥', en: 'Beor',
-        era: 'patriarchs', mainline: false,
-        spouse: '—', lifespan: '以色列人未有君王治理以先',
-        bio: '其子比拉在以東地作王。',
-        refs: ['創世記 36:31–32']
-      },
-      {
-        id: 'bela_edom_king', parentId: 'beor_edom', gen: '以東王第 1 代', zh: '比拉（比珥之子）', en: 'Bela',
-        era: 'patriarchs', mainline: false,
-        spouse: '—', lifespan: '京城名叫亭哈巴 (Dinhabah)',
-        bio: '以色列人未有君王治理以先，在以東地作王，京城名叫亭哈巴 (Dinhabah)。',
-        refs: ['創世記 36:32']
-      },
-
-      // ==================== 3. 王國時代：大衛到遷徙巴比倫（含拿單譜系歸為大衛後代） ====================
-      {
-        id: 'david_king', parentId: null, extraParents: ['jesse'], gen: '王國第 1 代', zh: '大衛王', en: 'King David',
-        era: 'kingdom', mainline: true,
-        spouse: '米甲 (Michal)、亞比該 (Abigail)、拔示巴 (Bathsheba) 等', lifespan: '作王 40 年（希伯崙 7 年半，耶路撒冷 33 年）',
-        bio: '王國時代的起點！合神心意的君王，統一以色列十二支派，建都耶路撒冷；神與他立「大衛之約」，應許他的家和國必永遠堅立。後裔分出所羅門王室支線與拿單支線。',
-        refs: ['撒母耳記下 5–7 章', '歷代志上 3:1–9', '馬太福音 1:6', '路加福音 3:31']
-      },
-      {
-        id: 'solomon', parentId: 'david_king', gen: '王國第 2 代', zh: '所羅門王（馬太福音王室路線）', en: 'King Solomon',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '法老之女、拿瑪 (Naamah，亞捫人，羅波安之母) 等', lifespan: '作王 40 年',
-        bio: '大衛與拔示巴所生，向神求智慧並建造第一聖殿；晚年隨從別神，死後國度分裂，其子羅波安為南國猶大首位君王。',
-        refs: ['列王紀上 1–11 章', '歷代志下 1–9 章', '馬太福音 1:6–7']
-      },
-      {
-        id: 'rehoboam', parentId: 'solomon', gen: '猶大王第 1 代', zh: '羅波安', en: 'Rehoboam',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '瑪迦 (Maacah，押沙龍之孫女) 等', lifespan: '41 歲登基，作王 17 年',
-        bio: '所羅門之子，國度分裂後為南國猶大首位君王。',
-        refs: ['列王紀上 12:1–24', '歷代志下 10–12 章', '馬太福音 1:7']
-      },
-      {
-        id: 'abijah', parentId: 'rehoboam', gen: '猶大王第 2 代', zh: '亞比雅（亞比央）', en: 'Abijah / Abijam',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '作王 3 年',
-        bio: '猶大王，在與北國耶羅波安交戰時宣告神與大衛家所立的鹽約。',
-        refs: ['列王紀上 15:1–8', '歷代志下 13 章', '馬太福音 1:7']
-      },
-      {
-        id: 'asa', parentId: 'abijah', gen: '猶大王第 3 代', zh: '亞撒', en: 'Asa',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '阿蘇巴 (Azubah)', lifespan: '作王 41 年',
-        bio: '行耶和華眼中看為正的事，廢除偶像並推動宗教改革。',
-        refs: ['列王紀上 15:9–24', '歷代志下 14–16 章', '馬太福音 1:7–8']
-      },
-      {
-        id: 'jehoshaphat', parentId: 'asa', gen: '猶大王第 4 代', zh: '約沙法', en: 'Jehoshaphat',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '35 歲登基，作王 25 年',
-        bio: '敬畏神的猶大好王，差遣利未人教導律法，倚靠神唱詩得勝聯軍。',
-        refs: ['列王紀上 22:41–50', '歷代志下 17–20 章', '馬太福音 1:8']
-      },
-      {
-        id: 'jehoram', parentId: 'jehoshaphat', gen: '猶大王第 5 代', zh: '約蘭', en: 'Jehoram',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '亞他利雅 (Athaliah，北國亞哈與耶洗別之女)', lifespan: '32 歲登基，作王 8 年',
-        bio: '娶北國亞哈之女亞他利雅；《馬太福音》1:8 在約蘭與烏西雅之間略去亞哈謝、約阿施、亞瑪謝三代。',
-        refs: ['列王紀下 8:16–24', '歷代志下 21 章', '馬太福音 1:8']
-      },
-      {
-        id: 'ahaziah', parentId: 'jehoram', gen: '猶大王第 6 代', zh: '亞哈謝', en: 'Ahaziah',
-        era: 'kingdom', mainline: true,
-        spouse: '西比亞 (Zibiah)', lifespan: '22 歲登基，作王 1 年',
-        bio: '猶大王，遭耶戶所殺，其母亞他利雅隨即篡位。',
-        refs: ['列王紀下 8:25–29', '列王紀下 9:27', '歷代志下 22:1–9']
-      },
-      {
-        id: 'joash_king', parentId: 'ahaziah', gen: '猶大王第 7 代', zh: '約阿施', en: 'Joash / Jehoash',
-        era: 'kingdom', mainline: true,
-        spouse: '約耶但 (Jehoaddan)', lifespan: '7 歲登基，作王 40 年',
-        bio: '幼時蒙姑母約示巴與大祭司耶何耶大藏在聖殿六年，倖免於亞他利雅篡位；重修聖殿。',
-        refs: ['列王紀下 11–12 章', '歷代志下 22:10–24:27']
-      },
-      {
-        id: 'amaziah', parentId: 'joash_king', gen: '猶大王第 8 代', zh: '亞瑪謝', en: 'Amaziah',
-        era: 'kingdom', mainline: true,
-        spouse: '耶可利雅 (Jecoliah)', lifespan: '25 歲登基，作王 29 年',
-        bio: '猶大王，擊敗以東人卻帶回西珥神像。',
-        refs: ['列王紀下 14:1–20', '歷代志下 25 章']
-      },
-      {
-        id: 'uzziah', parentId: 'amaziah', gen: '猶大王第 9 代', zh: '烏西雅（亞撒利雅）', en: 'Uzziah / Azariah',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '耶路沙 (Jerusha)', lifespan: '16 歲登基，作王 52 年',
-        bio: '使猶大國勢強盛，晚年擅入聖殿燒香而長大麻風。',
-        refs: ['列王紀下 15:1–7', '歷代志下 26 章', '以賽亞書 6:1', '馬太福音 1:8–9']
-      },
-      {
-        id: 'jotham', parentId: 'uzziah', gen: '猶大王第 10 代', zh: '約坦', en: 'Jotham',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '25 歲登基，作王 16 年',
-        bio: '行耶和華眼中看為正的事，建造聖殿上門。',
-        refs: ['列王紀下 15:32–38', '歷代志下 27 章', '馬太福音 1:9']
-      },
-      {
-        id: 'ahaz', parentId: 'jotham', gen: '猶大王第 11 代', zh: '亞哈斯', en: 'Ahaz',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '亞比雅 (Abi)', lifespan: '20 歲登基，作王 16 年',
-        bio: '行惡拜偶像並向亞述王求援；以賽亞曾向他宣告以馬內利預言。',
-        refs: ['列王紀下 16 章', '歷代志下 28 章', '以賽亞書 7:14', '馬太福音 1:9']
-      },
-      {
-        id: 'hezekiah', parentId: 'ahaz', gen: '猶大王第 12 代', zh: '希西家', en: 'Hezekiah',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '協西巴 (Hephzibah)', lifespan: '25 歲登基，作王 29 年（延壽 15 年）',
-        bio: '猶大敬虔改革君王，潔淨聖殿、重守逾越節，在亞述圍城時蒙神拯救。',
-        refs: ['列王紀下 18–20 章', '歷代志下 29–32 章', '馬太福音 1:9–10']
-      },
-      {
-        id: 'manasseh_king', parentId: 'hezekiah', gen: '猶大王第 13 代', zh: '瑪拿西王', en: 'Manasseh',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '米舒利密 (Meshullemeth)', lifespan: '12 歲登基，作王 55 年（在位最久）',
-        bio: '早年大行邪惡，後被擄至巴比倫痛悔禱告，神允准他歸回耶路撒冷。',
-        refs: ['列王紀下 21:1–18', '歷代志下 33:1–20', '馬太福音 1:10']
-      },
-      {
-        id: 'amon', parentId: 'manasseh_king', gen: '猶大王第 14 代', zh: '亞們', en: 'Amon',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '耶底大 (Jedidah)', lifespan: '22 歲登基，作王 2 年',
-        bio: '效法父親早年惡行拜偶像，在宮中被臣僕所殺。',
-        refs: ['列王紀下 21:19–26', '歷代志下 33:21–25', '馬太福音 1:10']
-      },
-      {
-        id: 'josiah', parentId: 'amon', gen: '猶大王第 15 代', zh: '約西亞', en: 'Josiah',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '哈慕他 (Hamutal)、西布大 (Zebidah)', lifespan: '8 歲登基，作王 31 年',
-        bio: '猶大末期最敬虔的復興之王，尋得律法書並帶領全國改革，後陣亡於米吉多。',
-        refs: ['列王紀下 22–23 章', '歷代志下 34–35 章', '馬太福音 1:10–11']
-      },
-      {
-        id: 'jehoahaz_king', parentId: 'josiah', gen: '猶大王第 16 代', zh: '約哈斯（沙龍）', en: 'Jehoahaz / Shallum',
-        era: 'kingdom', mainline: false,
-        spouse: '—', lifespan: '23 歲登基，作王 3 個月',
-        bio: '約西亞之子，在位三個月即被埃及法老尼哥廢黜並擄往埃及。',
-        refs: ['列王紀下 23:31–34', '歷代志下 36:1–4']
-      },
-      {
-        id: 'jehoiakim', parentId: 'josiah', gen: '猶大王第 16 代', zh: '約雅敬（以利亞敬）', en: 'Jehoiakim / Eliakim',
-        era: 'kingdom', mainline: true,
-        spouse: '尼護施他 (Nehushta)', lifespan: '25 歲登基，作王 11 年',
-        bio: '約西亞之子，巴比倫開始侵占猶大；其子約雅斤接續王位並被擄至巴比倫。',
-        refs: ['列王紀下 23:34–24:7', '歷代志下 36:5–8']
-      },
-      {
-        id: 'jehoiachin_kingdom', parentId: 'jehoiakim', gen: '猶大王第 17 代 · 遷徙巴比倫', zh: '約雅斤（耶哥尼雅，被擄至巴比倫）', en: 'Jehoiachin / Jeconiah',
-        era: 'kingdom', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '18 歲登基，作王 3 個月即被擄往巴比倫',
-        bio: '約雅敬之子，在位三個月被巴比倫王尼布甲尼撒擄至巴比倫；其後裔接續至「4. 被擄歸回至基督」。',
-        refs: ['列王紀下 24:8–16', '歷代志下 36:9–10', '馬太福音 1:11–12']
-      },
-      {
-        id: 'zedekiah', parentId: 'josiah', gen: '猶大末代君王', zh: '西底家（瑪探）', en: 'Zedekiah / Mattaniah',
-        era: 'kingdom', mainline: false,
-        spouse: '—', lifespan: '21 歲登基，作王 11 年',
-        bio: '約西亞幼子，猶大末代君王；主前 586 年耶路撒冷與聖殿被巴比倫攻陷毀滅，南國猶大滅亡。',
-        refs: ['列王紀下 24:17–25:7', '歷代志下 36:11–21']
-      },
-
-      // --- 拿單譜系（歸屬於大衛後代，列於王國時代） ---
-      {
-        id: 'nathan_son_of_david', parentId: 'david_king', gen: '王國第 2 代 · 拿單支線', zh: '拿單（大衛之子，路加家譜支線）', en: 'Nathan',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '大衛與拔示巴所生',
-        bio: '大衛的後代，歸列於王國時代；《路加福音》3:31 記載由此支線經尼利接續至撒拉鐵與所羅巴伯。',
-        refs: ['撒母耳記下 5:14', '歷代志上 3:5', '路加福音 3:31']
-      },
-      {
-        id: 'luke_mattatha', parentId: 'nathan_son_of_david', gen: '王國拿單支線 · 路 3:31', zh: '瑪他他', en: 'Mattatha',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '拿單之子，大衛後裔。', refs: ['路加福音 3:31']
-      },
-      {
-        id: 'luke_mennan', parentId: 'luke_mattatha', gen: '王國拿單支線 · 路 3:31', zh: '買南', en: 'Menna / Mainan',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '瑪他他之子。', refs: ['路加福音 3:31']
-      },
-      {
-        id: 'luke_melea', parentId: 'luke_mennan', gen: '王國拿單支線 · 路 3:31', zh: '米利亞', en: 'Melea',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '買南之子。', refs: ['路加福音 3:31']
-      },
-      {
-        id: 'luke_eliakim', parentId: 'luke_melea', gen: '王國拿單支線 · 路 3:31', zh: '以利亞敬（拿單支線）', en: 'Eliakim (Luke 3:31)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '米利亞之子。', refs: ['路加福音 3:31']
-      },
-      {
-        id: 'luke_jonam', parentId: 'luke_eliakim', gen: '王國拿單支線 · 路 3:30', zh: '約南', en: 'Jonam',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '以利亞敬之子。', refs: ['路加福音 3:30']
-      },
-      {
-        id: 'luke_joseph_1', parentId: 'luke_jonam', gen: '王國拿單支線 · 路 3:30', zh: '約瑟（路 3:30）', en: 'Joseph (Luke 3:30)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '約南之子。', refs: ['路加福音 3:30']
-      },
-      {
-        id: 'luke_judah_1', parentId: 'luke_joseph_1', gen: '王國拿單支線 · 路 3:30', zh: '猶大（路 3:30）', en: 'Judah (Luke 3:30)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '約瑟之子。', refs: ['路加福音 3:30']
-      },
-      {
-        id: 'luke_simeon_1', parentId: 'luke_judah_1', gen: '王國拿單支線 · 路 3:30', zh: '西緬（路 3:30）', en: 'Simeon (Luke 3:30)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '猶大之子。', refs: ['路加福音 3:30']
-      },
-      {
-        id: 'luke_levi_1', parentId: 'luke_simeon_1', gen: '王國拿單支線 · 路 3:29', zh: '利未（路 3:29）', en: 'Levi (Luke 3:29)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '西緬之子。', refs: ['路加福音 3:29']
-      },
-      {
-        id: 'luke_matthat_1', parentId: 'luke_levi_1', gen: '王國拿單支線 · 路 3:29', zh: '瑪塔（路 3:29）', en: 'Matthat (Luke 3:29)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '利未之子。', refs: ['路加福音 3:29']
-      },
-      {
-        id: 'luke_jorim', parentId: 'luke_matthat_1', gen: '王國拿單支線 · 路 3:29', zh: '約林', en: 'Jorim',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '瑪塔之子。', refs: ['路加福音 3:29']
-      },
-      {
-        id: 'luke_eliezer', parentId: 'luke_jorim', gen: '王國拿單支線 · 路 3:29', zh: '以利以謝（路 3:29）', en: 'Eliezer (Luke 3:29)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '約林之子。', refs: ['路加福音 3:29']
-      },
-      {
-        id: 'luke_joshua', parentId: 'luke_eliezer', gen: '王國拿單支線 · 路 3:29', zh: '約書亞（路 3:29）', en: 'Joshua / Jesus (Luke 3:29)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '以利以謝之子。', refs: ['路加福音 3:29']
-      },
-      {
-        id: 'luke_er', parentId: 'luke_joshua', gen: '王國拿單支線 · 路 3:28', zh: '珥（路 3:28）', en: 'Er (Luke 3:28)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '約書亞之子。', refs: ['路加福音 3:28']
-      },
-      {
-        id: 'luke_elmadam', parentId: 'luke_er', gen: '王國拿單支線 · 路 3:28', zh: '以摩當', en: 'Elmadam',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '珥之子。', refs: ['路加福音 3:28']
-      },
-      {
-        id: 'luke_cosam', parentId: 'luke_elmadam', gen: '王國拿單支線 · 路 3:28', zh: '哥撒', en: 'Cosam',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '以摩當之子。', refs: ['路加福音 3:28']
-      },
-      {
-        id: 'luke_addi', parentId: 'luke_cosam', gen: '王國拿單支線 · 路 3:28', zh: '亞底', en: 'Addi',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '哥撒之子。', refs: ['路加福音 3:28']
-      },
-      {
-        id: 'luke_melchi_1', parentId: 'luke_addi', gen: '王國拿單支線 · 路 3:28', zh: '麥基（路 3:28）', en: 'Melchi (Luke 3:28)',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '亞底之子。', refs: ['路加福音 3:28']
-      },
-      {
-        id: 'luke_neri', parentId: 'luke_melchi_1', gen: '王國拿單支線 · 路 3:27', zh: '尼利（拿單支線至撒拉鐵前）', en: 'Neri',
-        era: 'kingdom', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '大衛後裔，接續撒拉鐵',
-        bio: '麥基之子；《路加福音》3:27 記尼利生撒拉鐵，使拿單支線與被擄歸回時代的撒拉鐵、所羅巴伯相接。',
-        refs: ['路加福音 3:27']
-      },
-
-      // ==================== 4. 遷徙巴比倫到基督（被擄歸回至基督） ====================
-      {
-        id: 'jeconiah', parentId: null, extraParents: ['jehoiachin_kingdom'], gen: '被擄第 1 代', zh: '約雅斤（耶哥尼雅 / 哥尼雅）', en: 'Jehoiachin / Jeconiah',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '被擄至巴比倫（被囚 37 年後蒙巴比倫王以未米羅達恩釋）',
-        bio: '「遷徙巴比倫到基督」時代的起點；《馬太福音》1:11–12 記載遷到巴比倫之後，耶哥尼雅生撒拉鐵。',
-        refs: ['列王紀下 24:8–15', '列王紀下 25:27–30', '歷代志上 3:17', '馬太福音 1:11–12']
-      },
-      {
-        id: 'shealtiel', parentId: 'jeconiah', gen: '被擄第 2 代', zh: '撒拉鐵', en: 'Shealtiel',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '巴比倫被擄時期',
-        bio: '約雅斤之子（《代上》3:17、《太》1:12），亦為《路加福音》3:27 所載尼利之後承接大衛家系之代，生所羅巴伯。',
-        refs: ['歷代志上 3:17', '馬太福音 1:12', '路加福音 3:27', '以斯拉記 3:2']
-      },
-      {
-        id: 'zerubbabel', parentId: 'shealtiel', gen: '歸回第 3 代', zh: '所羅巴伯', en: 'Zerubbabel',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '主前 538 年波斯王古列元年歸回',
-        bio: '帶領第一批被擄餘民歸回耶路撒冷的省長，重建第二聖殿根基；此後家譜分為《馬太福音》與《路加福音》兩條路線。',
-        refs: ['以斯拉記 2:2', '以斯拉記 3:2, 8', '哈該書 1:1, 2:23', '馬太福音 1:12–13', '路加福音 3:27']
-      },
-
-      // --- 馬太福音家譜逐代節點（太 1:13–16） ---
-      {
-        id: 'abiud', parentId: 'zerubbabel', gen: '太 1:13（第 4 代）', zh: '亞比宇', en: 'Abiud',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '波斯至希臘時期', bio: '《馬太福音》1:13 記載所羅巴伯生亞比宇。', refs: ['馬太福音 1:13']
-      },
-      {
-        id: 'eliakim_mt', parentId: 'abiud', gen: '太 1:13（第 5 代）', zh: '以利亞敬（馬太家譜）', en: 'Eliakim',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '兩約之間時期', bio: '《馬太福音》1:13 記載亞比宇生以利亞敬。', refs: ['馬太福音 1:13']
-      },
-      {
-        id: 'azor', parentId: 'eliakim_mt', gen: '太 1:13–14（第 6 代）', zh: '亞所', en: 'Azor',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '兩約之間時期', bio: '《馬太福音》1:13–14 記載以利亞敬生亞所。', refs: ['馬太福音 1:13–14']
-      },
-      {
-        id: 'zadok', parentId: 'azor', gen: '太 1:14（第 7 代）', zh: '撒督', en: 'Zadok',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '兩約之間時期', bio: '《馬太福音》1:14 記載亞所生撒督。', refs: ['馬太福音 1:14']
-      },
-      {
-        id: 'achim', parentId: 'zadok', gen: '太 1:14（第 8 代）', zh: '亞金', en: 'Achim',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '兩約之間時期', bio: '《馬太福音》1:14 記載撒督生亞金。', refs: ['馬太福音 1:14']
-      },
-      {
-        id: 'eliud', parentId: 'achim', gen: '太 1:14–15（第 9 代）', zh: '以律', en: 'Eliud',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '兩約之間時期', bio: '《馬太福音》1:14–15 記載亞金生以律。', refs: ['馬太福音 1:14–15']
-      },
-      {
-        id: 'eleazar_mt', parentId: 'eliud', gen: '太 1:15（第 10 代）', zh: '以利亞撒（馬太家譜）', en: 'Eleazar',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '兩約之間時期', bio: '《馬太福音》1:15 記載以律生以利亞撒。', refs: ['馬太福音 1:15']
-      },
-      {
-        id: 'matthan', parentId: 'eleazar_mt', gen: '太 1:15（第 11 代）', zh: '馬坦', en: 'Matthan',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '主前一世紀', bio: '《馬太福音》1:15 記載以利亞撒生馬坦。', refs: ['馬太福音 1:15']
-      },
-      {
-        id: 'jacob_mt', parentId: 'matthan', gen: '太 1:15–16（第 12 代）', zh: '雅各（約瑟之生父）', en: 'Jacob',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '—', lifespan: '主前一世紀', bio: '《馬太福音》1:15–16 記載馬坦生雅各，雅各生馬利亞的丈夫約瑟。', refs: ['馬太福音 1:15–16']
-      },
-      {
-        id: 'joseph_nt', parentId: 'jacob_mt', gen: '太 1:16（第 13 代）', zh: '約瑟（馬利亞的丈夫）', en: 'Joseph',
-        era: 'exile', mainline: true, lineTag: 'matthew',
-        spouse: '童女馬利亞 (Mary)', lifespan: '拿撒勒木匠',
-        bio: '大衛的子孫，義人；順服天使指示迎娶從聖靈懷孕的馬利亞，為孩子起名叫「耶穌」，使耶穌在猶太律法上擁有大衛王室合法繼承地位。',
-        refs: ['馬太福音 1:16–25', '路加福音 1:27', '路加福音 2:4']
-      },
-
-      // --- 路加福音家譜所羅巴伯之後至馬利亞、耶穌（路 3:23–27） ---
-      {
-        id: 'luke_rhesa', parentId: 'zerubbabel', gen: '路 3:27', zh: '利撒', en: 'Rhesa',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '歸回後時期', bio: '《路加福音》3:27 所羅巴伯之後路線首代，約亞南之父。', refs: ['路加福音 3:27']
-      },
-      {
-        id: 'luke_joanan', parentId: 'luke_rhesa', gen: '路 3:27', zh: '約亞南', en: 'Joanan',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '利撒之子，約大之父。', refs: ['路加福音 3:27']
-      },
-      {
-        id: 'luke_joda', parentId: 'luke_joanan', gen: '路 3:26', zh: '約大', en: 'Joda',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '約亞南之子，約瑟之父。', refs: ['路加福音 3:26']
-      },
-      {
-        id: 'luke_josech', parentId: 'luke_joda', gen: '路 3:26', zh: '約瑟（路 3:26）', en: 'Josech',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '約大之子，西美之父。', refs: ['路加福音 3:26']
-      },
-      {
-        id: 'luke_semein', parentId: 'luke_josech', gen: '路 3:26', zh: '西美', en: 'Semein',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '約瑟之子，瑪他提亞之父。', refs: ['路加福音 3:26']
-      },
-      {
-        id: 'luke_mattathias_1', parentId: 'luke_semein', gen: '路 3:26', zh: '瑪他提亞（路 3:26）', en: 'Mattathias (Luke 3:26)',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '西美之子，馬押之父。', refs: ['路加福音 3:26']
-      },
-      {
-        id: 'luke_maath', parentId: 'luke_mattathias_1', gen: '路 3:26', zh: '馬押', en: 'Maath',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '瑪他提亞之子，拿該之父。', refs: ['路加福音 3:26']
-      },
-      {
-        id: 'luke_naggai', parentId: 'luke_maath', gen: '路 3:25', zh: '拿該', en: 'Naggai',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '馬押之子，以斯利之父。', refs: ['路加福音 3:25']
-      },
-      {
-        id: 'luke_esli', parentId: 'luke_naggai', gen: '路 3:25', zh: '以斯利', en: 'Esli',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '拿該之子，拿鴻之父。', refs: ['路加福音 3:25']
-      },
-      {
-        id: 'luke_nahum', parentId: 'luke_esli', gen: '路 3:25', zh: '拿鴻', en: 'Nahum',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '以斯利之子，亞摩斯之父。', refs: ['路加福音 3:25']
-      },
-      {
-        id: 'luke_amos', parentId: 'luke_nahum', gen: '路 3:25', zh: '亞摩斯', en: 'Amos',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '拿鴻之子，瑪他提亞之父。', refs: ['路加福音 3:25']
-      },
-      {
-        id: 'luke_mattathias_2', parentId: 'luke_amos', gen: '路 3:25', zh: '瑪他提亞（路 3:25）', en: 'Mattathias (Luke 3:25)',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '亞摩斯之子，約瑟之父。', refs: ['路加福音 3:25']
-      },
-      {
-        id: 'luke_joseph_2', parentId: 'luke_mattathias_2', gen: '路 3:24', zh: '約瑟（路 3:24）', en: 'Joseph (Luke 3:24)',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '瑪他提亞之子，雅拿之父。', refs: ['路加福音 3:24']
-      },
-      {
-        id: 'luke_jannai', parentId: 'luke_joseph_2', gen: '路 3:24', zh: '雅拿', en: 'Jannai',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '約瑟之子，麥基之父。', refs: ['路加福音 3:24']
-      },
-      {
-        id: 'luke_melchi_2', parentId: 'luke_jannai', gen: '路 3:24', zh: '麥基（路 3:24）', en: 'Melchi (Luke 3:24)',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '雅拿之子，利未之父。', refs: ['路加福音 3:24']
-      },
-      {
-        id: 'luke_levi_2', parentId: 'luke_melchi_2', gen: '路 3:24', zh: '利未（路 3:24）', en: 'Levi (Luke 3:24)',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '麥基之子，瑪塔之父。', refs: ['路加福音 3:24']
-      },
-      {
-        id: 'luke_matthat_2', parentId: 'luke_levi_2', gen: '路 3:24', zh: '瑪塔（路 3:24）', en: 'Matthat (Luke 3:24)',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '—', bio: '利未之子，希里之父。', refs: ['路加福音 3:24']
-      },
-      {
-        id: 'heli', parentId: 'luke_matthat_2', gen: '路 3:23', zh: '希里（馬利亞之父）', en: 'Heli',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '—', lifespan: '主前一世紀',
-        bio: '《路加福音》3:23 記「依人看來，他是約瑟的兒子，約瑟是希里的兒子」；傳統上希里為馬利亞之父。',
-        refs: ['路加福音 3:23']
-      },
-      {
-        id: 'mary', parentId: 'heli', gen: '路 1:27 / 3:23', zh: '馬利亞（耶穌的肉身母親）', en: 'Mary',
-        era: 'exile', mainline: true, lineTag: 'luke',
-        spouse: '約瑟 (Joseph)', lifespan: '加利利拿撒勒童女',
-        bio: '蒙大恩的女子，順服神的話，藉聖靈感孕生下救主耶穌基督。',
-        refs: ['路加福音 1:26–56', '路加福音 2:1–20', '加拉太書 4:4']
-      },
-
-      // 救恩終點與核心：耶穌基督
-      {
-        id: 'jesus', parentId: 'joseph_nt', extraParents: ['mary'], gen: '救恩成全 · 基督', zh: '耶穌基督（彌賽亞 / 神的兒子）', en: 'Jesus Christ',
-        era: 'exile', mainline: true, lineTag: 'christ',
-        spouse: '教會（新婦，屬靈奧祕）', lifespan: '道成肉身 · 永生之主',
-        bio: '亞伯拉罕的後裔、大衛的子孫、永生神的兒子！藉童女馬利亞從聖靈感孕而生，在十字架上成就救贖，為萬民開啟永生之門。',
-        refs: ['馬太福音 1:1, 16–23', '路加福音 3:23–38', '約翰福音 1:1–14', '羅馬書 1:3–4']
-      }
-    ];
-
-    // 建立快速索引 Map
-    const personMap = new Map();
-    PERSONS.forEach(p => {
-      p.children = [];
-      personMap.set(p.id, p);
-    });
-    PERSONS.forEach(p => {
-      if (p.parentId && personMap.has(p.parentId)) {
-        personMap.get(p.parentId).children.push(p);
-      }
-    });
-
-    // =========================================================================
-    // 2. 應用程式狀態 (State)
-    // =========================================================================
-    const state = {
-      currentView: 'tree',      // 'tree' | 'graph' | 'table'
-      selectedEra: 'creation',  // 互動譜系樹預設為「1. 受造族類」
-      mainlineOnly: false,
-      searchQuery: '',
-      selectedPersonId: 'adam',
-      expandedIds: new Set([
-        'adam', 'seth', 'enosh', 'kenan', 'mahalalel', 'jared', 'enoch', 'methuselah', 'lamech', 'noah',
-        'shem', 'arpachshad', 'shelah_shem', 'eber', 'peleg', 'reu', 'serug', 'nahor_sr', 'terah', 'abram_early',
-        'abraham', 'isaac', 'jacob', 'judah', 'perez', 'hezron', 'ram', 'amminadab', 'nahshon', 'salmon', 'boaz', 'obed', 'jesse',
-        'david_king', 'solomon', 'rehoboam', 'abijah', 'asa', 'jehoshaphat', 'jehoram', 'ahaziah', 'joash_king', 'amaziah',
-        'uzziah', 'jotham', 'ahaz', 'hezekiah', 'manasseh_king', 'amon', 'josiah', 'jehoiakim', 'nathan_son_of_david',
-        'jeconiah', 'shealtiel', 'zerubbabel', 'abiud', 'eliakim_mt', 'azor', 'zadok', 'achim', 'eliud', 'eleazar_mt', 'matthan', 'jacob_mt', 'joseph_nt',
-        'luke_rhesa', 'heli', 'mary'
-      ]),
-      svgZoom: 1
-    };
-
-    // 同步時代按鈕狀態（在「互動譜系樹」中停用「全部時代」）
-    function syncEraButtonsUI() {
-      const isTreeMode = state.currentView === 'tree';
-      if (isTreeMode && state.selectedEra === 'all') {
-        state.selectedEra = 'creation';
-      }
-
-      document.querySelectorAll('.era-btn').forEach(btn => {
-        const eraKey = btn.getAttribute('data-era');
-        const isAllBtn = eraKey === 'all';
-        const disabledInTree = isTreeMode && isAllBtn;
-
-        btn.disabled = disabledInTree;
-        if (disabledInTree) {
-          btn.title = '互動譜系樹世代眾多，全時代展開會使樹枝過度向右延伸，請選擇特定時代';
-          btn.className = 'era-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-parchment-200/70 text-parchment-800/40 border border-parchment-300/60 cursor-not-allowed opacity-60 transition';
-          return;
-        }
-
-        btn.removeAttribute('title');
-        const active = state.selectedEra === eraKey;
-        btn.className = active
-          ? 'era-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-parchment-900 text-parchment-50 shadow-sm transition'
-          : 'era-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-white text-parchment-800 border border-parchment-300 hover:bg-amber-50 transition';
-      });
+      return BASE_PAGES_URL;
     }
 
-    // =========================================================================
-    // 3. 篩選、時代邊界與搜尋邏輯
-    // =========================================================================
-    function matchesFilter(person) {
-      if (state.mainlineOnly && !person.mainline) return false;
-      if (state.searchQuery) {
-        const q = state.searchQuery.toLowerCase();
-        const hay = `${person.zh} ${person.en} ${person.spouse} ${person.bio} ${person.gen} ${person.refs.join(' ')}`.toLowerCase();
-        return hay.includes(q);
-      }
-      return true;
-    }
+    document.getElementById("siteUrlDisplay").textContent = getBaseUrl();
 
-    // 取得目前檢視／時代下應作為樹狀圖起點的頂層節點
-    function getEraRootPersons() {
-      if (state.selectedEra === 'all') {
-        return PERSONS.filter(p => !p.parentId);
-      }
-
-      const eraSet = new Set(
-        PERSONS.filter(p => p.era === state.selectedEra).map(p => p.id)
-      );
-
-      return PERSONS.filter(p => eraSet.has(p.id) && (!p.parentId || !eraSet.has(p.parentId)));
-    }
-
-    // 取得在樹狀圖中實際顯示的子節點：
-    // 1. 受造族類（creation）只到亞伯蘭（abram_early）為止，不列出其子孫
-    // 2. 蒙召族類（patriarchs）只到大衛（david_early）為止，不往下展開王國時代後裔
-    function getTreeChildren(person) {
-      if (state.currentView === 'tree') {
-        if (state.selectedEra === 'creation' && person.id === 'abram_early') {
-          return [];
-        }
-        if (state.selectedEra === 'patriarchs' && person.id === 'david_early') {
-          return [];
-        }
-      }
-      return person.children;
-    }
-
-    // 判斷節點或其可見樹狀子孫是否有符合條件者
-    function hasMatchingDescendant(person) {
-      if (matchesFilter(person)) return true;
-      return getTreeChildren(person).some(child => hasMatchingDescendant(child));
-    }
-
-    function autoExpandForSearch() {
-      if (!state.searchQuery && state.selectedEra === 'all') return;
-      const roots = getEraRootPersons();
-      roots.forEach(r => state.expandedIds.add(r.id));
-      PERSONS.forEach(p => {
-        if (state.selectedEra !== 'all' && p.era !== state.selectedEra) return;
-        if (getTreeChildren(p).some(c => hasMatchingDescendant(c))) {
-          state.expandedIds.add(p.id);
-        }
-      });
-    }
-
-    // =========================================================================
-    // 4. 視圖 A：互動譜系樹渲染 (Tree View)
-    // =========================================================================
-    function highlightMatch(text, query) {
-      if (!query) return escapeHtml(text);
-      const safe = escapeHtml(text);
-      const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="bg-amber-200 text-parchment-900 rounded px-0.5">$1</mark>');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderTreeNode(person, isRoot = false) {
-      if (!hasMatchingDescendant(person)) return '';
-
-      const directMatch = matchesFilter(person);
-      const visibleChildren = getTreeChildren(person).filter(c => hasMatchingDescendant(c));
-      const hasChildren = visibleChildren.length > 0;
-      const isExpanded = state.expandedIds.has(person.id);
-      const isSelected = state.selectedPersonId === person.id;
-
-      let routeBadge = '';
-      if (person.lineTag === 'christ') {
-        routeBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-parchment-900 shadow-sm">✦ 彌賽亞基督</span>`;
-      } else if (person.lineTag === 'luke') {
-        routeBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">路加路線</span>`;
-      } else if (person.mainline) {
-        routeBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-royal-100 text-royal-800 border border-royal-200">救恩主線</span>`;
-      }
-
-      const cardClasses = isSelected
-        ? 'bg-royal-50 border-royal-600 ring-2 ring-royal-600/25 shadow-sm'
-        : person.mainline
-          ? 'bg-white border-royal-200/90 hover:border-royal-500 hover:bg-royal-50/40'
-          : 'bg-parchment-50/70 border-parchment-300/80 hover:border-amber-500 hover:bg-white';
-
-      const dimClass = directMatch ? 'opacity-100' : 'opacity-65';
-
-      let html = `<div class="${isRoot ? 'tree-root' : ''} ${dimClass}">`;
-      html += `
-        <div class="tree-node-row flex items-start gap-1.5 py-1">
-          ${hasChildren
-            ? `<button type="button" data-toggle-id="${person.id}" title="${isExpanded ? '收合分支' : '展開分支'}"
-                class="mt-1.5 w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold border transition shrink-0
-                ${person.mainline ? 'bg-royal-100 text-royal-800 border-royal-300 hover:bg-royal-200' : 'bg-parchment-100 text-parchment-800 border-parchment-300 hover:bg-parchment-200'}">
-                ${isExpanded ? '▾' : '▸'}
-              </button>`
-            : `<span class="mt-2.5 w-6 h-4 flex items-center justify-center text-parchment-400 text-xs shrink-0">•</span>`
-          }
-
-          <div data-select-id="${person.id}"
-            class="flex-1 cursor-pointer border rounded-xl px-3.5 py-2 transition ${cardClasses}">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-parchment-200/80 text-parchment-800">
-                ${escapeHtml(person.gen)}
-              </span>
-              <span class="font-serif font-bold text-sm sm:text-[15px] ${person.mainline ? 'text-royal-800' : 'text-parchment-900'}">
-                ${highlightMatch(person.zh, state.searchQuery)}
-              </span>
-              <span class="text-xs text-parchment-800/75 font-medium">
-                (${highlightMatch(person.en, state.searchQuery)})
-              </span>
-              ${routeBadge}
-              ${person.id === 'jesus'
-                ? `<button type="button" data-jump-id="mary" class="text-[11px] text-emerald-700 underline hover:text-emerald-900 ml-1">↪ 母系：童女馬利亞</button>`
-                : ''
-              }
-            </div>
-            <p class="text-xs text-parchment-800/85 mt-1 line-clamp-2">
-              ${person.spouse && person.spouse !== '—' ? `<span class="font-medium text-parchment-900">配偶：</span>${highlightMatch(person.spouse, state.searchQuery)} · ` : ''}
-              ${highlightMatch(person.bio, state.searchQuery)}
-            </p>
-          </div>
-        </div>
-      `;
-
-      if (hasChildren && isExpanded) {
-        html += `<div class="tree-children ${person.mainline ? 'mainline-branch' : ''}">`;
-        visibleChildren.forEach(child => {
-          html += renderTreeNode(child, false);
-        });
-        html += `</div>`;
-      }
-
-      html += `</div>`;
-      return html;
-    }
-
-    function renderTreeView() {
-      const container = document.getElementById('treeContent');
-      const rootPersons = getEraRootPersons();
-      const renderedParts = rootPersons
-        .map(root => renderTreeNode(root, true))
-        .filter(Boolean);
-
-      if (renderedParts.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-16 text-parchment-800/70">
-            <p class="text-base font-semibold">找不到符合條件的人物節點</p>
-            <p class="text-xs mt-1">請嘗試調整搜尋關鍵字，或取消「只看救恩主線」與時代篩選。</p>
-          </div>
-        `;
-        return;
-      }
-      container.innerHTML = renderedParts.join('<hr class="border-parchment-200 my-4" />');
-    }
-
-    // =========================================================================
-    // 5. 視圖 B：橫向視覺脈絡圖渲染 (SVG Timeline / Graph View)
-    //    - 放大節點、副標與時代階段字體（特別利於受造族類閱讀）
-    //    - 王國時代：大衛王在左，所羅門與拿單向右分流（不同 X 座標）
-    //    - 被擄歸回至基督：約雅斤在左，撒拉鐵與所羅巴伯向右推進（不同 X 座標）
-    // =========================================================================
-    function renderSvgGraph() {
-      const svg = document.getElementById('genealogySvg');
-
-      // 每個階段可包含多個獨立的水平步驟（steps），讓大衛、約雅斤等起點節點往左獨立成列，後續分支向右展開
-      const stages = [
-        {
-          title: '受造起源',
-          era: 'creation',
-          steps: [
-            [{ id: 'adam', lane: 1.0 }],
-            [{ id: 'cain', lane: 0.2 }, { id: 'seth', lane: 1.0 }, { id: 'abel', lane: 1.85 }]
-          ]
-        },
-        {
-          title: '洪水前先祖',
-          era: 'creation',
-          steps: [
-            [{ id: 'enoch', lane: 1.0 }],
-            [{ id: 'methuselah', lane: 1.0 }],
-            [{ id: 'noah', lane: 1.0 }]
-          ]
-        },
-        {
-          title: '挪亞三子與列國',
-          era: 'creation',
-          steps: [
-            [{ id: 'japheth', lane: 0.2 }, { id: 'shem', lane: 1.0 }, { id: 'ham', lane: 1.85 }]
-          ]
-        },
-        {
-          title: '閃至亞伯蘭',
-          era: 'creation',
-          steps: [
-            [{ id: 'eber', lane: 1.0 }],
-            [{ id: 'peleg', lane: 1.0 }],
-            [{ id: 'terah', lane: 1.0 }],
-            [{ id: 'abram_early', lane: 1.0 }]
-          ]
-        },
-        {
-          title: '信心列祖',
-          era: 'patriarchs',
-          steps: [
-            [{ id: 'abraham', lane: 1.0 }],
-            [{ id: 'ishmael', lane: 0.2 }, { id: 'isaac', lane: 1.0 }],
-            [{ id: 'esau', lane: 0.2 }, { id: 'jacob', lane: 1.0 }]
-          ]
-        },
-        {
-          title: '十二支派與士師',
-          era: 'patriarchs',
-          steps: [
-            [{ id: 'levi', lane: 0.2 }, { id: 'judah', lane: 1.0 }, { id: 'joseph_ot', lane: 1.85 }],
-            [{ id: 'moses', lane: 0.2 }, { id: 'boaz', lane: 1.0 }],
-            [{ id: 'jesse', lane: 1.0 }],
-            [{ id: 'david_early', lane: 1.0 }]
-          ]
-        },
-        {
-          title: '王國時代（大衛起點 → 所羅門／拿單雙線）',
-          era: 'kingdom',
-          steps: [
-            // 大衛王獨立往左靠
-            [{ id: 'david_king', lane: 1.0 }],
-            // 所羅門與拿單往右分流，不與大衛同 X 位置
-            [{ id: 'solomon', lane: 0.45 }, { id: 'nathan_son_of_david', lane: 1.65 }],
-            [{ id: 'rehoboam', lane: 0.45 }, { id: 'luke_mattatha', lane: 1.65 }],
-            [{ id: 'hezekiah', lane: 0.45 }, { id: 'luke_levi_1', lane: 1.65 }],
-            [{ id: 'josiah', lane: 0.45 }, { id: 'luke_neri', lane: 1.65 }]
-          ]
-        },
-        {
-          title: '被擄歸回至基督（約雅斤起點 → 撒拉鐵／所羅巴伯）',
-          era: 'exile',
-          steps: [
-            // 約雅斤獨立往左靠
-            [{ id: 'jeconiah', lane: 1.0 }],
-            // 撒拉鐵與所羅巴伯依序往右推進，不與約雅斤同 X 位置
-            [{ id: 'shealtiel', lane: 1.0 }],
-            [{ id: 'zerubbabel', lane: 1.0 }],
-            [{ id: 'joseph_nt', lane: 0.45 }, { id: 'mary', lane: 1.65 }],
-            [{ id: 'jesus', lane: 1.0 }]
-          ]
-        }
-      ];
-
-      const filteredStages = stages
-        .filter(st => state.selectedEra === 'all' || st.era === state.selectedEra)
-        .map(st => ({
-          ...st,
-          steps: st.steps
-            .map(stepNodes => stepNodes.filter(n => {
-              const p = personMap.get(n.id);
-              if (!p) return false;
-              if (state.mainlineOnly && !p.mainline) return false;
-              return true;
-            }))
-            .filter(stepNodes => stepNodes.length > 0)
-        }))
-        .filter(st => st.steps.length > 0);
-
-      // 放大節點尺寸與字體，提升受造族類與各時代可讀性
-      const stepWidth = 265;
-      const nodeW = 224;
-      const nodeH = 92;
-      const topOffset = 84;
-      const laneHeight = 165;
-
-      const positionedNodes = [];
-      const posById = new Map();
-      let currentX = 36;
-      const stageHeaders = [];
-
-      filteredStages.forEach(st => {
-        const stageStartX = currentX;
-        st.steps.forEach(stepNodes => {
-          stepNodes.forEach(item => {
-            const p = personMap.get(item.id);
-            const x = currentX;
-            const y = topOffset + item.lane * laneHeight;
-            const nodeObj = { person: p, x, y, w: nodeW, h: nodeH };
-            positionedNodes.push(nodeObj);
-            posById.set(p.id, nodeObj);
-          });
-          currentX += stepWidth;
-        });
-
-        stageHeaders.push({
-          title: st.title,
-          x: stageStartX,
-          width: Math.max(nodeW, currentX - stageStartX - 28)
-        });
-      });
-
-      const edges = [
-        ['adam', 'cain', 'branch'],
-        ['adam', 'abel', 'branch'],
-        ['adam', 'seth', 'main'],
-        ['seth', 'enoch', 'main'],
-        ['enoch', 'methuselah', 'main'],
-        ['methuselah', 'noah', 'main'],
-        ['noah', 'japheth', 'branch'],
-        ['noah', 'shem', 'main'],
-        ['noah', 'ham', 'branch'],
-        ['shem', 'eber', 'main'],
-        ['eber', 'peleg', 'main'],
-        ['peleg', 'terah', 'main'],
-        ['terah', 'abram_early', 'main'],
-        ['abram_early', 'abraham', 'main'],
-        ['abraham', 'ishmael', 'branch'],
-        ['abraham', 'isaac', 'main'],
-        ['isaac', 'esau', 'branch'],
-        ['isaac', 'jacob', 'main'],
-        ['jacob', 'levi', 'branch'],
-        ['jacob', 'judah', 'main'],
-        ['jacob', 'joseph_ot', 'branch'],
-        ['levi', 'moses', 'branch'],
-        ['judah', 'boaz', 'main'],
-        ['boaz', 'jesse', 'main'],
-        ['jesse', 'david_early', 'main'],
-        ['david_early', 'david_king', 'main'],
-        ['david_king', 'solomon', 'main'],
-        ['david_king', 'nathan_son_of_david', 'luke'],
-        ['solomon', 'rehoboam', 'main'],
-        ['rehoboam', 'hezekiah', 'main'],
-        ['hezekiah', 'josiah', 'main'],
-        ['josiah', 'jeconiah', 'main'],
-        ['nathan_son_of_david', 'luke_mattatha', 'luke'],
-        ['luke_mattatha', 'luke_levi_1', 'luke'],
-        ['luke_levi_1', 'luke_neri', 'luke'],
-        ['luke_neri', 'shealtiel', 'luke'],
-        ['jeconiah', 'shealtiel', 'main'],
-        ['shealtiel', 'zerubbabel', 'main'],
-        ['zerubbabel', 'joseph_nt', 'main'],
-        ['zerubbabel', 'mary', 'luke'],
-        ['joseph_nt', 'jesus', 'main'],
-        ['mary', 'jesus', 'luke']
-      ];
-
-      const totalWidth = Math.max(960, currentX + 60);
-      const totalHeight = 620;
-
-      svg.setAttribute('width', Math.round(totalWidth * state.svgZoom));
-      svg.setAttribute('height', Math.round(totalHeight * state.svgZoom));
-      svg.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
-
-      let svgHtml = `
-        <defs>
-          <pattern id="gridPattern" width="36" height="36" patternUnits="userSpaceOnUse">
-            <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#efe6d5" stroke-width="1"/>
-          </pattern>
-        </defs>
-        <rect width="${totalWidth}" height="${totalHeight}" fill="url(#gridPattern)" />
-      `;
-
-      // 放大階段標題列字體
-      stageHeaders.forEach(sh => {
-        svgHtml += `
-          <g>
-            <rect x="${sh.x}" y="18" width="${sh.width}" height="36" rx="10" fill="#ede3cf" stroke="#d6c4a3" stroke-width="1.2" opacity="0.95" />
-            <text x="${sh.x + sh.width / 2}" y="42" text-anchor="middle" font-size="15" font-weight="700" fill="#3b2f21">${escapeHtml(sh.title)}</text>
-          </g>
-        `;
-      });
-
-      // 繪製貝茲曲線連線
-      edges.forEach(([fromId, toId, type]) => {
-        const a = posById.get(fromId);
-        const b = posById.get(toId);
-        if (!a || !b) return;
-
-        const x1 = a.x + a.w;
-        const y1 = a.y + a.h / 2;
-        const x2 = b.x;
-        const y2 = b.y + b.h / 2;
-        const dx = Math.max(48, (x2 - x1) * 0.5);
-
-        let stroke = '#d97706';
-        let strokeWidth = '2.2';
-        let dash = 'stroke-dasharray="5 4"';
-        if (type === 'main') {
-          stroke = '#1d4ed8';
-          strokeWidth = '3.4';
-          dash = '';
-        } else if (type === 'luke') {
-          stroke = '#059669';
-          strokeWidth = '2.8';
-          dash = '';
-        }
-
-        svgHtml += `
-          <path d="M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}"
-            fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" ${dash} opacity="0.88" />
-        `;
-      });
-
-      // 繪製放大型人物節點卡片
-      positionedNodes.forEach(({ person, x, y, w, h }) => {
-        const isSelected = state.selectedPersonId === person.id;
-        const isSearchHit = state.searchQuery && matchesFilter(person);
-
-        let borderColor = person.mainline ? '#93c5fd' : '#d6c8b0';
-        let fillColor = person.mainline ? '#ffffff' : '#faf6ee';
-        if (person.lineTag === 'luke') {
-          borderColor = '#6ee7b7';
-          fillColor = '#ecfdf5';
-        }
-        if (person.id === 'jesus') {
-          borderColor = '#f59e0b';
-          fillColor = '#fffbeb';
-        }
-        if (isSelected) {
-          borderColor = '#1e40af';
-          fillColor = '#eff6ff';
-        }
-        if (isSearchHit) {
-          borderColor = '#d97706';
-          fillColor = '#fef3c7';
-        }
-
-        const titleShort = person.zh.length > 13 ? person.zh.slice(0, 13) + '…' : person.zh;
-        const enShort = person.en.length > 24 ? person.en.slice(0, 24) + '…' : person.en;
-        const genShort = person.gen.length > 22 ? person.gen.slice(0, 22) + '…' : person.gen;
-
-        svgHtml += `
-          <g class="cursor-pointer" data-select-id="${person.id}">
-            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14"
-              fill="${fillColor}" stroke="${borderColor}" stroke-width="${isSelected ? 3.2 : 2}" />
-            <text x="${x + 14}" y="${y + 25}" font-size="12" font-weight="700" fill="#6b5c47">${escapeHtml(genShort)}</text>
-            <text x="${x + 14}" y="${y + 52}" font-size="17" font-weight="700" fill="${person.mainline ? '#1e3a8a' : '#2d2419'}">${escapeHtml(titleShort)}</text>
-            <text x="${x + 14}" y="${y + 75}" font-size="13" font-weight="500" fill="#5c4f3d">${escapeHtml(enShort)}</text>
-          </g>
-        `;
-      });
-
-      svg.innerHTML = svgHtml;
-    }
-
-    // =========================================================================
-    // 6. 視圖 C：人物總表與馬太／路加家譜並排對照 (Table & Comparison View)
-    // =========================================================================
-    function renderComparisonAndTable() {
-      const matthewIds = [
-        'david_king', 'solomon', 'rehoboam', 'abijah', 'asa', 'jehoshaphat', 'jehoram',
-        'uzziah', 'jotham', 'ahaz', 'hezekiah', 'manasseh_king', 'amon', 'josiah',
-        'jehoiachin_kingdom', 'shealtiel', 'zerubbabel', 'abiud', 'eliakim_mt', 'azor',
-        'zadok', 'achim', 'eliud', 'eleazar_mt', 'matthan', 'jacob_mt', 'joseph_nt', 'jesus'
-      ];
-
-      const lukeIds = [
-        'david_king', 'nathan_son_of_david', 'luke_mattatha', 'luke_mennan', 'luke_melea', 'luke_eliakim',
-        'luke_jonam', 'luke_joseph_1', 'luke_judah_1', 'luke_simeon_1', 'luke_levi_1',
-        'luke_matthat_1', 'luke_jorim', 'luke_eliezer', 'luke_joshua', 'luke_er',
-        'luke_elmadam', 'luke_cosam', 'luke_addi', 'luke_melchi_1', 'luke_neri',
-        'shealtiel', 'zerubbabel', 'luke_rhesa', 'luke_joanan', 'luke_joda',
-        'luke_josech', 'luke_semein', 'luke_mattathias_1', 'luke_maath', 'luke_naggai',
-        'luke_esli', 'luke_nahum', 'luke_amos', 'luke_mattathias_2', 'luke_joseph_2',
-        'luke_jannai', 'luke_melchi_2', 'luke_levi_2', 'luke_matthat_2', 'heli', 'mary', 'jesus'
-      ];
-
-      const renderMiniList = (ids, accentClass) => {
-        return ids.map((id, idx) => {
-          const p = personMap.get(id);
-          if (!p) return '';
-          const active = state.selectedPersonId === p.id ? 'ring-2 ring-royal-600 bg-white' : 'bg-white/80 hover:bg-white';
-          return `
-            <button type="button" data-select-id="${p.id}"
-              class="w-full text-left px-3 py-2 rounded-lg border border-parchment-200 flex items-center justify-between gap-2 transition ${active}">
-              <div class="min-w-0">
-                <span class="text-[11px] font-bold ${accentClass} mr-1.5">#${idx + 1}</span>
-                <span class="font-serif font-bold text-xs text-parchment-900">${escapeHtml(p.zh)}</span>
-                <span class="text-[11px] text-parchment-800/70 ml-1">${escapeHtml(p.en)}</span>
-              </div>
-              <span class="text-[10px] text-parchment-800/70 shrink-0">${escapeHtml(p.refs[0] || '')}</span>
-            </button>
-          `;
-        }).join('');
-      };
-
-      document.getElementById('matthewList').innerHTML = renderMiniList(matthewIds, 'text-royal-700');
-      document.getElementById('lukeList').innerHTML = renderMiniList(lukeIds, 'text-emerald-700');
-
-      const filtered = PERSONS.filter(p => {
-        if (state.selectedEra !== 'all' && p.era !== state.selectedEra) return false;
-        return matchesFilter(p);
-      });
-      document.getElementById('tableCountBadge').textContent = `顯示 ${filtered.length} / ${PERSONS.length} 位人物`;
-
-      const tbody = document.getElementById('personTableBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-parchment-800/70">無符合篩選條件的資料</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(p => {
-        const eraInfo = ERAS[p.era];
-        const parent = p.parentId ? personMap.get(p.parentId) : null;
-        const isSelected = state.selectedPersonId === p.id;
-        return `
-          <tr data-select-id="${p.id}" class="cursor-pointer transition ${isSelected ? 'bg-royal-50' : 'hover:bg-parchment-50'}">
-            <td class="py-2.5 px-4 text-xs font-medium text-parchment-800 whitespace-nowrap">${escapeHtml(p.gen)}</td>
-            <td class="py-2.5 px-4">
-              <div class="flex items-center gap-1.5">
-                ${p.mainline ? '<span class="w-2 h-2 rounded-full bg-royal-600 shrink-0" title="救恩主線"></span>' : ''}
-                <span class="font-serif font-bold text-parchment-900">${highlightMatch(p.zh, state.searchQuery)}</span>
-              </div>
-              <div class="text-xs text-parchment-800/75">${highlightMatch(p.en, state.searchQuery)}</div>
-            </td>
-            <td class="py-2.5 px-4 whitespace-nowrap">
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${eraInfo.badgeClass}">
-                ${escapeHtml(eraInfo.shortName)}
-              </span>
-            </td>
-            <td class="py-2.5 px-4 text-xs text-parchment-800 whitespace-nowrap">
-              ${parent ? escapeHtml(parent.zh) : '時代起點 / 源流'}
-            </td>
-            <td class="py-2.5 px-4 text-xs text-parchment-800/90 max-w-md">
-              ${p.spouse && p.spouse !== '—' ? `<div class="font-medium text-parchment-900">配偶：${highlightMatch(p.spouse, state.searchQuery)}</div>` : ''}
-              <div class="line-clamp-2">${highlightMatch(p.bio, state.searchQuery)}</div>
-            </td>
-            <td class="py-2.5 px-4 text-xs whitespace-nowrap">
-              <div class="flex flex-wrap gap-1">
-                ${p.refs.map(r => `<span class="px-2 py-0.5 rounded bg-parchment-100 text-parchment-800 border border-parchment-200">${escapeHtml(r)}</span>`).join('')}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 7. 右側人物詳情面板 (Detail Inspector)
-    // =========================================================================
-    function renderDetailInspector() {
-      const person = personMap.get(state.selectedPersonId) || personMap.get('adam');
-      const eraInfo = ERAS[person.era];
-
-      document.getElementById('inspectorEraBadge').textContent = eraInfo.name;
-      const mlBadge = document.getElementById('inspectorMainlineBadge');
-      if (person.mainline) {
-        mlBadge.textContent = '★ 救恩主線人物';
-        mlBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-royal-600 text-white';
+    function copyText(text, btn, defaultLabel) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = "✅ 已複製";
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1800);
+        }).catch(() => fallbackCopy(text, btn, defaultLabel));
       } else {
-        mlBadge.textContent = '支派 / 旁系人物';
-        mlBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-parchment-100';
-      }
-
-      document.getElementById('inspectorTitle').textContent = `${person.zh} (${person.en})`;
-      document.getElementById('inspectorSub').textContent = `${person.gen} · ${person.lifespan}`;
-
-      const parentNodes = [];
-      if (person.parentId && personMap.has(person.parentId)) {
-        parentNodes.push(personMap.get(person.parentId));
-      }
-      if (Array.isArray(person.extraParents)) {
-        person.extraParents.forEach(epId => {
-          if (personMap.has(epId)) parentNodes.push(personMap.get(epId));
-        });
-      }
-
-      const parentsHtml = parentNodes.length > 0
-        ? parentNodes.map(par => `
-            <button type="button" data-jump-id="${par.id}"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-parchment-100 text-parchment-900 border border-parchment-300 hover:bg-royal-50 hover:border-royal-400 hover:text-royal-800 transition">
-              <span>↑</span>
-              <span>${escapeHtml(par.zh)}</span>
-            </button>
-          `).join('')
-        : `<span class="text-xs text-parchment-800/75">時代起點或人類始祖</span>`;
-
-      const childrenHtml = person.children.length > 0
-        ? `<div class="flex flex-wrap gap-1.5">
-            ${person.children.map(ch => `
-              <button type="button" data-jump-id="${ch.id}"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border transition
-                ${ch.mainline
-                  ? 'bg-royal-50 text-royal-800 border-royal-300 hover:bg-royal-100'
-                  : 'bg-parchment-50 text-parchment-900 border-parchment-300 hover:bg-amber-50'}">
-                ${ch.mainline ? '<span class="text-royal-600">★</span>' : ''}
-                <span>${escapeHtml(ch.zh)}</span>
-              </button>
-            `).join('')}
-          </div>`
-        : `<span class="text-xs text-parchment-800/75">此節點為本分支末端或已另列於下一時代</span>`;
-
-      document.getElementById('inspectorBody').innerHTML = `
-        <div class="grid grid-cols-1 gap-2.5 bg-parchment-50 border border-parchment-200 rounded-xl p-3.5">
-          <div>
-            <div class="text-[11px] font-semibold text-parchment-800/70 uppercase tracking-wider">配偶 / 婚姻記載</div>
-            <div class="text-xs font-medium text-parchment-900 mt-0.5">${escapeHtml(person.spouse || '未詳載')}</div>
-          </div>
-          <div class="border-t border-parchment-200 pt-2">
-            <div class="text-[11px] font-semibold text-parchment-800/70 uppercase tracking-wider">壽數 / 在位與時代背景</div>
-            <div class="text-xs font-medium text-parchment-900 mt-0.5">${escapeHtml(person.lifespan)}</div>
-          </div>
-        </div>
-
-        <div>
-          <h3 class="text-xs font-bold text-parchment-800 uppercase tracking-wider mb-1.5">聖經生平與神學意義</h3>
-          <p class="text-sm leading-relaxed text-parchment-900 bg-white border border-parchment-200 rounded-xl p-3.5">
-            ${escapeHtml(person.bio)}
-          </p>
-        </div>
-
-        <div class="space-y-3">
-          <div>
-            <h3 class="text-xs font-bold text-parchment-800 uppercase tracking-wider mb-1.5">父親 / 家譜承繼源流（點擊跳轉）</h3>
-            <div class="flex flex-wrap gap-1.5">${parentsHtml}</div>
-          </div>
-
-          <div>
-            <h3 class="text-xs font-bold text-parchment-800 uppercase tracking-wider mb-1.5">
-              子女與後裔支系（共 ${person.children.length} 個分支 · 點擊跳轉）
-            </h3>
-            ${childrenHtml}
-          </div>
-        </div>
-
-        <div>
-          <h3 class="text-xs font-bold text-parchment-800 uppercase tracking-wider mb-1.5">聖經經文出處</h3>
-          <div class="flex flex-wrap gap-1.5">
-            ${person.refs.map(ref => `
-              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300">
-                📖 ${escapeHtml(ref)}
-              </span>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 8. 整合渲染與互動事件綁定
-    // =========================================================================
-    function updateStats() {
-      const total = PERSONS.length;
-      const mainlineCount = PERSONS.filter(p => p.mainline).length;
-      const filteredCount = PERSONS.filter(p => {
-        if (state.selectedEra !== 'all' && p.era !== state.selectedEra) return false;
-        return matchesFilter(p);
-      }).length;
-      document.getElementById('statsSummary').textContent =
-        `共收錄 ${total} 個譜系節點（含 ${mainlineCount} 個救恩主線節點）· 目前篩選符合 ${filteredCount} 筆`;
-    }
-
-    function renderAll() {
-      syncEraButtonsUI();
-      updateStats();
-      renderDetailInspector();
-
-      const treeBox = document.getElementById('treeViewContainer');
-      const graphBox = document.getElementById('graphViewContainer');
-      const tableBox = document.getElementById('tableViewContainer');
-      const treeCtrl = document.getElementById('treeControls');
-      const graphCtrl = document.getElementById('graphControls');
-
-      treeBox.classList.toggle('hidden', state.currentView !== 'tree');
-      graphBox.classList.toggle('hidden', state.currentView !== 'graph');
-      tableBox.classList.toggle('hidden', state.currentView !== 'table');
-      treeCtrl.classList.toggle('hidden', state.currentView !== 'tree');
-      graphCtrl.classList.toggle('hidden', state.currentView !== 'graph');
-
-      if (state.currentView === 'tree') {
-        renderTreeView();
-      } else if (state.currentView === 'graph') {
-        renderSvgGraph();
-      } else {
-        renderComparisonAndTable();
+        fallbackCopy(text, btn, defaultLabel);
       }
     }
 
-    function jumpToPerson(id) {
-      if (!personMap.has(id)) return;
-      state.selectedPersonId = id;
-
-      let curr = personMap.get(id);
-      while (curr && curr.parentId) {
-        state.expandedIds.add(curr.parentId);
-        curr = personMap.get(curr.parentId);
+    function fallbackCopy(text, btn, defaultLabel) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        btn.textContent = "✅ 已複製";
+        setTimeout(() => { btn.textContent = defaultLabel; }, 1800);
+      } catch (e) {
+        alert("請手動複製網址：" + text);
       }
-      renderAll();
-
-      if (window.innerWidth < 1024) {
-        document.getElementById('detailInspector').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      document.body.removeChild(ta);
     }
 
-    document.addEventListener('click', (e) => {
-      const toggleBtn = e.target.closest('[data-toggle-id]');
-      if (toggleBtn) {
-        e.stopPropagation();
-        const id = toggleBtn.getAttribute('data-toggle-id');
-        if (state.expandedIds.has(id)) {
-          state.expandedIds.delete(id);
-        } else {
-          state.expandedIds.add(id);
-        }
-        renderTreeView();
-        return;
-      }
+    function copySiteUrl(btn) {
+      copyText(getBaseUrl(), btn, "📋 複製主頁網址");
+    }
 
-      const jumpBtn = e.target.closest('[data-jump-id]');
-      if (jumpBtn) {
-        e.stopPropagation();
-        const id = jumpBtn.getAttribute('data-jump-id');
-        jumpToPerson(id);
-        return;
-      }
-
-      const selectEl = e.target.closest('[data-select-id]');
-      if (selectEl) {
-        const id = selectEl.getAttribute('data-select-id');
-        state.selectedPersonId = id;
-        renderAll();
-      }
-    });
-
-    document.getElementById('eraTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.era-btn');
-      if (!btn || btn.disabled) return;
-      state.selectedEra = btn.getAttribute('data-era');
-
-      if (state.selectedEra !== 'all') {
-        getEraRootPersons().forEach(r => state.expandedIds.add(r.id));
-      }
-
-      autoExpandForSearch();
-      renderAll();
-    });
-
-    document.querySelectorAll('.view-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.currentView = btn.getAttribute('data-view');
-        if (state.currentView === 'tree' && state.selectedEra === 'all') {
-          state.selectedEra = 'creation';
-          getEraRootPersons().forEach(r => state.expandedIds.add(r.id));
-        }
-
-        document.querySelectorAll('.view-btn').forEach(b => {
-          const active = b === btn;
-          b.className = active
-            ? 'view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-royal-700 shadow-sm flex items-center gap-1.5 transition'
-            : 'view-btn px-3 py-1.5 rounded-lg text-xs font-medium text-parchment-800 hover:text-parchment-900 flex items-center gap-1.5 transition';
-        });
-
-        renderAll();
-      });
-    });
-
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    searchInput.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value.trim();
-      clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
-      autoExpandForSearch();
-      renderAll();
-    });
-
-    clearSearchBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      state.searchQuery = '';
-      clearSearchBtn.classList.add('hidden');
-      renderAll();
-    });
-
-    document.getElementById('mainlineOnlyToggle').addEventListener('change', (e) => {
-      state.mainlineOnly = e.target.checked;
-      renderAll();
-    });
-
-    document.getElementById('expandAllBtn').addEventListener('click', () => {
-      const eraRoots = getEraRootPersons();
-      const allowedEraIds = state.selectedEra === 'all'
-        ? null
-        : new Set(PERSONS.filter(p => p.era === state.selectedEra).map(p => p.id));
-
-      PERSONS.forEach(p => {
-        if (allowedEraIds && !allowedEraIds.has(p.id)) return;
-        if (getTreeChildren(p).length > 0) state.expandedIds.add(p.id);
-      });
-      eraRoots.forEach(r => state.expandedIds.add(r.id));
-      renderTreeView();
-    });
-
-    document.getElementById('collapseAllBtn').addEventListener('click', () => {
-      state.expandedIds.clear();
-      getEraRootPersons().forEach(r => state.expandedIds.add(r.id));
-      renderTreeView();
-    });
-
-    document.getElementById('expandMainlineBtn').addEventListener('click', () => {
-      state.expandedIds.clear();
-      const allowedEraIds = state.selectedEra === 'all'
-        ? null
-        : new Set(PERSONS.filter(p => p.era === state.selectedEra).map(p => p.id));
-
-      PERSONS.forEach(p => {
-        if (allowedEraIds && !allowedEraIds.has(p.id)) return;
-        if (p.mainline && getTreeChildren(p).length > 0) state.expandedIds.add(p.id);
-      });
-      renderTreeView();
-    });
-
-    document.getElementById('zoomInBtn').addEventListener('click', () => {
-      state.svgZoom = Math.min(1.6, +(state.svgZoom + 0.15).toFixed(2));
-      renderSvgGraph();
-    });
-    document.getElementById('zoomOutBtn').addEventListener('click', () => {
-      state.svgZoom = Math.max(0.65, +(state.svgZoom - 0.15).toFixed(2));
-      renderSvgGraph();
-    });
-    document.getElementById('zoomResetBtn').addEventListener('click', () => {
-      state.svgZoom = 1;
-      renderSvgGraph();
-    });
-
-    (function enableDragScroll() {
-      const viewport = document.getElementById('svgViewport');
-      let isDown = false;
-      let startX = 0;
-      let startY = 0;
-      let scrollLeft = 0;
-      let scrollTop = 0;
-
-      viewport.addEventListener('mousedown', (e) => {
-        isDown = true;
-        startX = e.pageX - viewport.offsetLeft;
-        startY = e.pageY - viewport.offsetTop;
-        scrollLeft = viewport.scrollLeft;
-        scrollTop = viewport.scrollTop;
-      });
-      viewport.addEventListener('mouseleave', () => { isDown = false; });
-      viewport.addEventListener('mouseup', () => { isDown = false; });
-      viewport.addEventListener('mousemove', (e) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - viewport.offsetLeft;
-        const y = e.pageY - viewport.offsetTop;
-        viewport.scrollLeft = scrollLeft - (x - startX);
-        viewport.scrollTop = scrollTop - (y - startY);
-      });
-    })();
-
-    renderAll();
+    function copyToolLink(filename, btn) {
+      const fullUrl = getBaseUrl() + encodeURI(filename);
+      copyText(fullUrl, btn, "複製連結");
+    }
   </script>
 </body>
 </html>
