@@ -1,268 +1,678 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <title>以色列與猶大列王時間軸 - 最終修正穩定版</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>以色列與猶大列王時間軸 - 跨裝置自適應版</title>
     <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --judah-color: #1e40af;
+            --judah-bg: #eff6ff;
+            --israel-color: #9a3412;
+            --israel-bg: #fff7ed;
+            --good-gold: #d97706;
+            --good-bg: #fffbeb;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", sans-serif;
+        }
+
         body {
             margin: 0;
             padding: 0;
+            background: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* 頂部控制列 */
+        .top-bar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .top-bar-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .title-group h2 {
+            margin: 0;
+            font-size: 1.35rem;
+            color: #0f172a;
+        }
+
+        .title-group p {
+            margin: 2px 0 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-switch {
+            display: inline-flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 13px;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.18s;
+        }
+
+        .mode-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-select, .search-input {
+            padding: 7px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fff;
+            color: var(--text-main);
+        }
+
+        .search-input {
+            min-width: 170px;
+        }
+
+        /* 桌面版蛇形圖表容器 */
+        #chart-section {
+            padding: 12px 16px 24px;
+        }
+
+        .chart-hint {
+            max-width: 1440px;
+            margin: 0 auto 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .chart-scroll-wrap {
+            width: 100%;
+            overflow-x: auto;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
         }
 
         #chartdiv {
             width: 100%;
-            height: 900px;
-            max-width: 100%;
+            min-width: 960px;
+            height: 860px;
+        }
+
+        /* 手機 / 平板自適應時間軸視圖 */
+        #mobile-section {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 16px 14px 40px;
+        }
+
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+            background: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .king-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px 16px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            border-left: 5px solid var(--judah-color);
+        }
+
+        .king-card.israel {
+            border-left-color: var(--israel-color);
+        }
+
+        .king-card.good-king {
+            background: linear-gradient(to right, #fffbeb, #ffffff 35%);
+            border-color: #fde68a;
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .king-title-wrap {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .country-badge {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--judah-bg);
+            color: var(--judah-color);
+        }
+
+        .king-card.israel .country-badge {
+            background: var(--israel-bg);
+            color: var(--israel-color);
+        }
+
+        .king-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .king-eng {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .good-badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }
+
+        .reign-years {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #334155;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .meta-row strong {
+            color: #1e293b;
+        }
+
+        .king-desc {
+            font-size: 0.96rem;
+            color: #334155;
+            margin: 0;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 12px 14px;
+            }
+            .title-group h2 {
+                font-size: 1.2rem;
+            }
+            .controls {
+                width: 100%;
+            }
+            .mode-switch {
+                width: 100%;
+            }
+            .mode-btn {
+                flex: 1;
+                text-align: center;
+                padding: 8px 8px;
+                font-size: 0.86rem;
+            }
+            .filter-group {
+                width: 100%;
+            }
+            .filter-select, .search-input {
+                flex: 1;
+                min-width: 0;
+                font-size: 0.92rem;
+                padding: 8px 10px;
+            }
+            #chartdiv {
+                height: 680px;
+            }
         }
     </style>
 </head>
 <body>
-    <h2 style="margin-left: 20px;">列王記諸王對照圖</h2>
-    <div id="chartdiv"></div>
+
+    <header class="top-bar">
+        <div class="top-bar-inner">
+            <div class="title-group">
+                <h2>列王記諸王對照圖</h2>
+                <p>南國猶大（20 位）與北國以色列（19 位）在位年代與申言者對照</p>
+            </div>
+
+            <div class="controls">
+                <div class="mode-switch" role="tablist" aria-label="顯示模式切換">
+                    <button type="button" id="btnTimelineMode" class="mode-btn" onclick="switchView('timeline')">📱 閱讀卡片模式</button>
+                    <button type="button" id="btnChartMode" class="mode-btn" onclick="switchView('chart')">📈 蛇形時間軸圖</button>
+                </div>
+
+                <div id="timelineFilters" class="filter-group">
+                    <select id="countryFilter" class="filter-select" onchange="renderMobileCards()" aria-label="篩選國家">
+                        <option value="all">全部王國 (39位)</option>
+                        <option value="猶大國">僅南國猶大 (20位)</option>
+                        <option value="以色列國">僅北國以色列 (19位)</option>
+                        <option value="good">僅猶大好王</option>
+                    </select>
+                    <input type="text" id="keywordInput" class="search-input" placeholder="搜尋君王或先知..." oninput="renderMobileCards()" />
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 視圖 1：自適應大字體時間軸卡片（手機預設） -->
+    <section id="mobile-section">
+        <div class="legend-bar">
+            <span class="legend-item"><span class="dot" style="background:#1e40af;"></span> 南國猶大（大衛家）</span>
+            <span class="legend-item"><span class="dot" style="background:#9a3412;"></span> 北國以色列（九大王朝）</span>
+            <span class="legend-item"><span class="dot" style="background:#d97706;"></span> ★ 行耶和華眼中看為正的好王</span>
+        </div>
+        <div id="timelineList" class="timeline-list"></div>
+    </section>
+
+    <!-- 視圖 2：桌面蛇形時間軸圖表（電腦預設） -->
+    <section id="chart-section" class="hidden">
+        <div class="chart-hint">
+            <span>💡 提示：滑鼠滾輪可縮放年份；手機版可左右滑動檢視或點擊上方切換至「📱 閱讀卡片模式」。</span>
+            <span>★ 金黃色發光字體代表猶大好王</span>
+        </div>
+        <div class="chart-scroll-wrap">
+            <div id="chartdiv"></div>
+        </div>
+    </section>
 
     <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
     <script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
     <script src="https://cdn.amcharts.com/lib/5/timeline.js"></script>
     <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
 
-    <!-- Chart code -->
     <script>
-        am5.ready(function () {
+        function bceDate(year, month = 1) {
+            var date = new Date();
+            date.setFullYear(year);
+            date.setMonth(month - 1);
+            date.setDate(1);
+            date.setHours(0, 0, 0, 0);
+            return date.getTime();
+        }
 
-            var root = am5.Root.new("chartdiv");
+        const KINGS_DATA = [
+            // --- 南國猶大 ---
+            { country: "猶大國", king: "羅波安", engName: "Rehoboam", dynasty: "大衛家", prophets: ["示瑪雅", "易多"], isGood: false, periodText: "主前 931 – 913 年", desc: "使百姓陷在罪裡，崇拜偶像，在位期間埃及王示撒上來攻取耶路撒冷。", start: bceDate(-931, 1), end: bceDate(-913, 1) },
+            { country: "猶大國", king: "亞比雅", engName: "Abijah", dynasty: "大衛家", prophets: ["易多"], isGood: false, periodText: "主前 913 – 911 年", desc: "行他父親在他以前所行的一切罪，心不誠實。", start: bceDate(-913, 1), end: bceDate(-911, 1) },
+            { country: "猶大國", king: "亞撒", engName: "Asa", dynasty: "大衛家", prophets: ["亞撒利雅", "哈拿尼"], isGood: true, periodText: "主前 911 – 870 年", desc: "效法大衛行正事，從國中除去男妓，毀掉祖母所造的亞舍拉像。", start: bceDate(-911, 1), end: bceDate(-870, 1) },
+            { country: "猶大國", king: "約沙法", engName: "Jehoshaphat", dynasty: "大衛家", prophets: ["耶戶(哈拿尼之子)", "雅哈悉"], isGood: true, periodText: "主前 870 – 848 年", desc: "行亞撒所行的道，尋求耶和華，大有尊榮資財。", start: bceDate(-870, 1), end: bceDate(-848, 1) },
+            { country: "猶大國", king: "約蘭", engName: "Jehoram", dynasty: "大衛家", prophets: ["以利亞(曾發信警告)"], isGood: false, periodText: "主前 848 – 841 年", desc: "娶亞哈的女兒為妻，行以色列諸王所行的惡，晚年腸子流出而死。", start: bceDate(-848, 1), end: bceDate(-841, 1) },
+            { country: "猶大國", king: "亞哈謝", engName: "Ahaziah", dynasty: "大衛家", prophets: [], isGood: false, periodText: "主前 841 年（在位未滿 1 年）", desc: "效法亞哈家行惡，與北國約蘭同盟，被耶戶所殺。", start: bceDate(-841, 1), end: bceDate(-841, 10) },
+            { country: "猶大國", king: "亞他利雅", engName: "Athaliah", dynasty: "暗利家族 (篡位)", prophets: [], isGood: false, periodText: "主前 841 – 835 年", desc: "篡位奪權，剿滅王室，是猶大歷史上唯一的篡位女王。", start: bceDate(-841, 10), end: bceDate(-835, 1) },
+            { country: "猶大國", king: "約阿施", engName: "Joash", dynasty: "大衛家", prophets: ["耶何耶大", "撒迦利雅"], isGood: true, periodText: "主前 835 – 796 年", desc: "祭司耶何耶大教訓他時行正事，重修聖殿，但晚年陷在罪中。", start: bceDate(-835, 1), end: bceDate(-796, 1) },
+            { country: "猶大國", king: "亞瑪謝", engName: "Amaziah", dynasty: "大衛家", prophets: ["無名先知"], isGood: true, periodText: "主前 796 – 767 年", desc: "行正事，但不如大衛，邱壇仍未廢去，後因心高氣傲敗於以色列。", start: bceDate(-796, 1), end: bceDate(-767, 1) },
+            { country: "猶大國", king: "烏西雅", engName: "Uzziah", dynasty: "大衛家", prophets: ["以賽亞", "何西阿", "阿摩司"], isGood: true, periodText: "主前 767 – 740 年", desc: "行正事，國勢極強，因進殿燒香而長大痲瘋，由兒子約坦攝政。", start: bceDate(-767, 1), end: bceDate(-740, 1) },
+            { country: "猶大國", king: "約坦", engName: "Jotham", dynasty: "大衛家", prophets: ["以賽亞", "彌迦"], isGood: true, periodText: "主前 740 – 732 年", desc: "效法父親烏西雅行正事，建立聖殿高門，但不入耶和華的殿。", start: bceDate(-740, 1), end: bceDate(-732, 1) },
+            { country: "猶大國", king: "亞哈斯", engName: "Ahaz", dynasty: "大衛家", prophets: ["以賽亞", "彌迦"], isGood: false, periodText: "主前 732 – 715 年", desc: "大行惡事，效法異邦將兒子經火，封閉聖殿，製造偶像。", start: bceDate(-732, 1), end: bceDate(-715, 1) },
+            { country: "猶大國", king: "希西家", engName: "Hezekiah", dynasty: "大衛家", prophets: ["以賽亞", "彌迦"], isGood: true, periodText: "主前 715 – 686 年", desc: "極高評價！依靠耶和華，廢邱壇，病中求壽延15年，擊退亞述。", start: bceDate(-715, 1), end: bceDate(-686, 1) },
+            { country: "猶大國", king: "瑪拿西", engName: "Manasseh", dynasty: "大衛家", prophets: ["無名先知們"], isGood: false, periodText: "主前 686 – 642 年", desc: "猶大歷史上最惡之王，流許多無辜人的血，晚年雖悔改但禍根已種。", start: bceDate(-686, 1), end: bceDate(-642, 1) },
+            { country: "猶大國", king: "亞門", engName: "Amon", dynasty: "大衛家", prophets: [], isGood: false, periodText: "主前 642 – 640 年", desc: "效法父親瑪拿西行惡，不肯自卑，被臣僕所殺。", start: bceDate(-642, 1), end: bceDate(-640, 1) },
+            { country: "猶大國", king: "約西亞", engName: "Josiah", dynasty: "大衛家", prophets: ["耶利米", "西番雅", "戶勒大"], isGood: true, periodText: "主前 640 – 609 年", desc: "最徹底的改革者！尋回律法書，毀掉全國偶像，盡心歸向主。", start: bceDate(-640, 1), end: bceDate(-609, 6) },
+            { country: "猶大國", king: "約哈斯", engName: "Jehoahaz", dynasty: "大衛家", prophets: ["耶利米"], isGood: false, periodText: "主前 609 年（在位 3 個月）", desc: "行惡，在位三個月後被法老尼哥囚禁並擄往埃及。", start: bceDate(-609, 6), end: bceDate(-609, 9) },
+            { country: "猶大國", king: "約雅敬", engName: "Jehoiakim", dynasty: "大衛家", prophets: ["耶利米", "哈巴谷", "烏利亞"], isGood: false, periodText: "主前 609 – 598 年", desc: "行惡，焚燒先知耶利米的書卷，是巴比倫進攻時的王。", start: bceDate(-609, 9), end: bceDate(-598, 12) },
+            { country: "猶大國", king: "約雅斤", engName: "Jehoiachin", dynasty: "大衛家", prophets: ["耶利米", "以西結"], isGood: false, periodText: "主前 598 – 597 年（在位 3 個月）", desc: "行惡，在位三個月後被擄往巴比倫，後在異邦獲得優待。", start: bceDate(-598, 12), end: bceDate(-597, 3) },
+            { country: "猶大國", king: "西底家", engName: "Zedekiah", dynasty: "大衛家", prophets: ["耶利米", "以西結"], isGood: false, periodText: "主前 597 – 586 年", desc: "末代之王，行惡不聽警告，導致城破殿毀，雙眼被剜擄至巴比倫。", start: bceDate(-597, 3), end: bceDate(-586, 8) },
 
-            // Set themes
-            // https://www.amcharts.com/docs/v5/concepts/themes/
-            root.setThemes([
-                am5themes_Animated.new(root)
-            ]);
+            // --- 北國以色列 ---
+            { country: "以色列國", king: "耶羅波安一世", engName: "Jeroboam I", dynasty: "耶羅波安王朝", prophets: ["亞希雅", "神人"], isGood: false, periodText: "主前 931 – 910 年", desc: "立金牛犢，私設祭司與節期，使以色列陷在罪裡的始作俑者。", start: bceDate(-931, 1), end: bceDate(-910, 1) },
+            { country: "以色列國", king: "拿答", engName: "Nadab", dynasty: "耶羅波安王朝", prophets: [], isGood: false, periodText: "主前 910 – 909 年", desc: "行惡，效法他父親所行的罪，被巴沙篡位殺害。", start: bceDate(-910, 1), end: bceDate(-909, 1) },
+            { country: "以色列國", king: "巴沙", engName: "Baasha", dynasty: "巴沙王朝", prophets: ["耶戶(哈拿尼之子)"], isGood: false, periodText: "主前 909 – 886 年", desc: "滅耶羅波安家全族，但仍行惡不離金牛犢的罪。", start: bceDate(-909, 1), end: bceDate(-886, 1) },
+            { country: "以色列國", king: "以拉", engName: "Elah", dynasty: "巴沙王朝", prophets: [], isGood: false, periodText: "主前 886 – 885 年", desc: "行惡，在臣僕家裡喝醉時被心利殺害。", start: bceDate(-886, 1), end: bceDate(-885, 1) },
+            { country: "以色列國", king: "心利", engName: "Zimri", dynasty: "心利 (單獨在位)", prophets: [], isGood: false, periodText: "主前 885 年（在位 7 天）", desc: "篡位僅七天，見大勢已去便焚燒宮殿自盡。", start: bceDate(-885, 1), end: bceDate(-885, 2) },
+            { country: "以色列國", king: "暗利", engName: "Omri", dynasty: "暗利王朝", prophets: [], isGood: false, periodText: "主前 885 – 874 年", desc: "行惡比以前的王更甚，但他建立了撒瑪利亞城。", start: bceDate(-885, 2), end: bceDate(-874, 1) },
+            { country: "以色列國", king: "亞哈", engName: "Ahab", dynasty: "暗利王朝", prophets: ["以利亞", "米該雅"], isGood: false, periodText: "主前 874 – 853 年", desc: "以色列最惡之王，聽從妻耶洗別引進巴力崇拜，與先知以利亞對立。", start: bceDate(-874, 1), end: bceDate(-853, 1) },
+            { country: "以色列國", king: "亞哈謝", engName: "Ahaziah", dynasty: "暗利王朝", prophets: ["以利亞"], isGood: false, periodText: "主前 853 – 852 年", desc: "行惡，從樓上欄杆掉下受傷，求問蒼蠅王別西卜而非耶和華。", start: bceDate(-853, 1), end: bceDate(-852, 1) },
+            { country: "以色列國", king: "約蘭", engName: "Joram", dynasty: "暗利王朝", prophets: ["以利沙"], isGood: false, periodText: "主前 852 – 841 年", desc: "雖除掉巴力柱像，仍陷在金牛犢罪中，後被耶戶所殺。", start: bceDate(-852, 1), end: bceDate(-841, 1) },
+            { country: "以色列國", king: "耶戶", engName: "Jehu", dynasty: "耶戶王朝", prophets: ["以利沙"], isGood: false, periodText: "主前 841 – 814 年", desc: "殲滅亞哈家與巴力，受命除惡，但仍拜金牛犢，未盡心順從律法。", start: bceDate(-841, 1), end: bceDate(-814, 1) },
+            { country: "以色列國", king: "約哈斯", engName: "Jehoahaz", dynasty: "耶戶王朝", prophets: ["以利沙"], isGood: false, periodText: "主前 814 – 798 年", desc: "行惡，受亞蘭王欺壓，尋求耶和華後雖得拯救，仍不離罪。", start: bceDate(-814, 1), end: bceDate(-798, 1) },
+            { country: "以色列國", king: "約阿施", engName: "Joash", dynasty: "耶戶王朝", prophets: ["以利沙", "約拿"], isGood: false, periodText: "主前 798 – 782 年", desc: "行惡，曾去探望臨終的先知以利沙，並三敗亞蘭人。", start: bceDate(-798, 1), end: bceDate(-782, 1) },
+            { country: "以色列國", king: "耶羅波安二世", engName: "Jeroboam II", dynasty: "耶戶王朝", prophets: ["約拿", "阿摩司", "何西阿"], isGood: false, periodText: "主前 782 – 753 年", desc: "行惡，但在位期間國勢強盛，收復許多失地，日子富足。", start: bceDate(-782, 1), end: bceDate(-753, 1) },
+            { country: "以色列國", king: "撒迦利雅", engName: "Zechariah", dynasty: "耶戶王朝", prophets: ["何西阿"], isGood: false, periodText: "主前 753 年（在位 6 個月）", desc: "耶戶第五代子孫，在位六個月後被沙龍公然殺害。", start: bceDate(-753, 1), end: bceDate(-753, 7) },
+            { country: "以色列國", king: "沙龍", engName: "Shallum", dynasty: "沙龍 (單獨在位)", prophets: [], isGood: false, periodText: "主前 753 年（在位 1 個月）", desc: "篡位在位僅一個月，被米拿現殺害。", start: bceDate(-753, 7), end: bceDate(-753, 8) },
+            { country: "以色列國", king: "米拿現", engName: "Menahem", dynasty: "米拿現王朝", prophets: [], isGood: false, periodText: "主前 753 – 742 年", desc: "極其殘忍，殺害不歸順的城民，向亞述進貢大量金銀。", start: bceDate(-753, 8), end: bceDate(-742, 1) },
+            { country: "以色列國", king: "比加轄", engName: "Pekahiah", dynasty: "米拿現王朝", prophets: [], isGood: false, periodText: "主前 742 – 740 年", desc: "效法他父親米拿現行惡，被將軍比加篡位殺害。", start: bceDate(-742, 1), end: bceDate(-740, 1) },
+            { country: "以色列國", king: "比加", engName: "Pekah", dynasty: "比加 (單獨在位)", prophets: ["俄德"], isGood: false, periodText: "主前 740 – 732 年", desc: "與亞蘭聯盟攻打猶大，大批亞述軍進攻，後被何細亞殺害。", start: bceDate(-740, 1), end: bceDate(-732, 1) },
+            { country: "以色列國", king: "何細亞", engName: "Hoshea", dynasty: "何細亞 (末代)", prophets: ["何西阿"], isGood: false, periodText: "主前 732 – 722 年", desc: "以色列末代之王，遭亞述滅國，百姓被遷往亞述境內。", start: bceDate(-732, 1), end: bceDate(-722, 1) }
+        ];
 
-            // Create chart
-            var chart = root.container.children.push(am5timeline.SerpentineChart.new(root, {
-                levelCount: 5,
-                startLocation: 0.05,
-                endLocation: 1,
-                wheelY: "zoomX"
-            }));
+        let chartInitialized = false;
 
-            chart.set("scrollbarX", am5.Scrollbar.new(root, {
-                orientation: "horizontal"
-            }));
+        function renderMobileCards() {
+            const countryFilter = document.getElementById("countryFilter").value;
+            const keyword = document.getElementById("keywordInput").value.trim().toLowerCase();
+            const container = document.getElementById("timelineList");
 
-            var yRenderer = am5timeline.AxisRendererCurveY.new(root, {});
+            // 依登基時間（start 升冪）排序，使南北國王在時間軸上交錯對照
+            const sorted = [...KINGS_DATA].sort((a, b) => a.start - b.start);
 
-            yRenderer.labels.template.setAll({
-                centerY: am5.p50,
-                centerX: am5.p100,
-                fontSize: 16
+            const filtered = sorted.filter(item => {
+                if (countryFilter === "猶大國" && item.country !== "猶大國") return false;
+                if (countryFilter === "以色列國" && item.country !== "以色列國") return false;
+                if (countryFilter === "good" && !item.isGood) return false;
+
+                if (keyword) {
+                    const hay = `${item.country} ${item.king} ${item.engName} ${item.dynasty} ${item.prophets.join(" ")} ${item.desc}`.toLowerCase();
+                    if (!hay.includes(keyword)) return false;
+                }
+                return true;
             });
 
-            yRenderer.grid.template.set("forceHidden", true);
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="text-align:center;padding:32px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;color:#64748b;">找不到符合條件的君王資料</div>`;
+                return;
+            }
 
-            // Create axes and their renderers
-            var xRenderer = am5timeline.AxisRendererCurveX.new(root, {
-                yRenderer: yRenderer,
-                strokeDasharray: [4, 2],
-                strokeOpacity: 0.5,
-                stroke: am5.color(0x000000)
-            });
+            container.innerHTML = filtered.map(item => {
+                const isIsrael = item.country === "以色列國";
+                const prophetsText = item.prophets.length > 0 ? item.prophets.join("、") : "（經文未明載）";
+                return `
+                    <article class="king-card ${isIsrael ? "israel" : ""} ${item.isGood ? "good-king" : ""}">
+                        <div class="card-header">
+                            <div class="king-title-wrap">
+                                <span class="country-badge">${item.country}</span>
+                                <span class="king-name">${item.king}</span>
+                                <span class="king-eng">(${item.engName})</span>
+                                ${item.isGood ? `<span class="good-badge">★ 好王</span>` : ""}
+                            </div>
+                            <div class="reign-years">${item.periodText}</div>
+                        </div>
+                        <div class="meta-row">
+                            <span><strong>王朝：</strong>${item.dynasty}</span>
+                            <span><strong>同期申言者：</strong>${prophetsText}</span>
+                        </div>
+                        <p class="king-desc">${item.desc}</p>
+                    </article>
+                `;
+            }).join("");
+        }
 
-            xRenderer.labels.template.setAll({
-                centerY: am5.p50,
-                fontSize: 11,
-                minPosition: 0.01
-            });
+        function initAmChart() {
+            if (chartInitialized) return;
+            chartInitialized = true;
 
-            xRenderer.labels.template.setup = function (target) {
-                target.set("layer", 30);
-                target.set("background", am5.Rectangle.new(root, {
-                    fill: am5.color(0xffffff),
-                    fillOpacity: 1
+            am5.ready(function () {
+                var isMobile = window.innerWidth <= 768;
+                var root = am5.Root.new("chartdiv");
+
+                root.setThemes([
+                    am5themes_Animated.new(root)
+                ]);
+
+                var chart = root.container.children.push(am5timeline.SerpentineChart.new(root, {
+                    levelCount: isMobile ? 4 : 5,
+                    startLocation: 0.05,
+                    endLocation: 1,
+                    wheelY: "zoomX"
                 }));
-            }
 
-            var yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, {
-                maxDeviation: 0,
-                categoryField: "country",
-                renderer: yRenderer
-            }));
+                chart.set("scrollbarX", am5.Scrollbar.new(root, {
+                    orientation: "horizontal"
+                }));
 
-            var xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
-                baseInterval: { timeUnit: "month", count: 1 },
-                renderer: xRenderer,
-                tooltip: am5.Tooltip.new(root, {})
-            }));
-
-            // Data
-            var colorSet = chart.get("colors");
-
-            // 輔助函數：建立 BCE 日期（處理負數年份）
-            function bceDate(year, month = 1) {
-                var date = new Date();
-                date.setFullYear(year);
-                date.setMonth(month - 1); // JS 月份從 0 開始
-                date.setDate(1);
-                date.setHours(0, 0, 0, 0);
-                return date.getTime();
-            }
-
-            var data = [
-                // --- 南國猶大 (猶大國) ---
-                { country: "猶大國", king: "羅波安", engName: "Rehoboam", dynasty: "大衛家", prophets: ["示瑪雅", "易多"], isGood: false, desc: "使百姓陷在罪裡，崇拜偶像，在位期間埃及王示撒上來攻取耶路撒冷。", start: bceDate(-931, 1), end: bceDate(-913, 1) },
-                { country: "猶大國", king: "亞比雅", engName: "Abijah", dynasty: "大衛家", prophets: ["易多"], isGood: false, desc: "行他父親在他以前所行的一切罪，心不誠實。", start: bceDate(-913, 1), end: bceDate(-911, 1) },
-                { country: "猶大國", king: "亞撒", engName: "Asa", dynasty: "大衛家", prophets: ["亞撒利雅", "哈拿尼"], isGood: true, desc: "效法大衛行正事，從國中除去男妓，毀掉祖母所造的亞舍拉像。", start: bceDate(-911, 1), end: bceDate(-870, 1) },
-                { country: "猶大國", king: "約沙法", engName: "Jehoshaphat", dynasty: "大衛家", prophets: ["耶戶(哈拿尼之子)", "雅哈悉"], isGood: true, desc: "行亞撒所行的道，尋求耶和華，大有尊榮資財。", start: bceDate(-870, 1), end: bceDate(-848, 1) },
-                { country: "猶大國", king: "約蘭", engName: "Jehoram", dynasty: "大衛家", prophets: ["以利亞(曾發信警告)"], isGood: false, desc: "娶亞哈的女兒為妻，行以色列諸王所行的惡，晚年腸子流出而死。", start: bceDate(-848, 1), end: bceDate(-841, 1) },
-                { country: "猶大國", king: "亞哈謝", engName: "Ahaziah", dynasty: "大衛家", prophets: [], isGood: false, desc: "效法亞哈家行惡，與北國約蘭同盟，被耶戶所殺。", start: bceDate(-841, 1), end: bceDate(-841, 10) },
-                { country: "猶大國", king: "亞他利雅", engName: "Athaliah", dynasty: "暗利家族 (篡位)", prophets: [], isGood: false, desc: "篡位奪權，剿滅王室，是猶大歷史上唯一的篡位女王。", start: bceDate(-841, 10), end: bceDate(-835, 1) },
-                { country: "猶大國", king: "約阿施", engName: "Joash", dynasty: "大衛家", prophets: ["耶何耶大", "撒迦利雅"], isGood: true, desc: "祭司耶何耶大教訓他時行正事，重修聖殿，但晚年陷在罪中。", start: bceDate(-835, 1), end: bceDate(-796, 1) },
-                { country: "猶大國", king: "亞瑪謝", engName: "Amaziah", dynasty: "大衛家", prophets: ["無名先知"], isGood: true, desc: "行正事，但不如大衛，邱壇仍未廢去，後因心高氣傲敗於以色列。", start: bceDate(-796, 1), end: bceDate(-767, 1) },
-                { country: "猶大國", king: "烏西雅", engName: "Uzziah", dynasty: "大衛家", prophets: ["以賽亞", "何西阿", "阿摩司"], isGood: true, desc: "行正事，國勢極強，因進殿燒香而長大痲瘋，由兒子約坦攝政。", start: bceDate(-767, 1), end: bceDate(-740, 1) },
-                { country: "猶大國", king: "約坦", engName: "Jotham", dynasty: "大衛家", prophets: ["以賽亞", "彌迦"], isGood: true, desc: "效法父親烏西雅行正事，建立聖殿高門，但不入耶和華的殿。", start: bceDate(-740, 1), end: bceDate(-732, 1) },
-                { country: "猶大國", king: "亞哈斯", engName: "Ahaz", dynasty: "大衛家", prophets: ["以賽亞", "彌迦"], isGood: false, desc: "大行惡事，效法異邦將兒子經火，封閉聖殿，製造偶像。", start: bceDate(-732, 1), end: bceDate(-715, 1) },
-                { country: "猶大國", king: "希西家", engName: "Hezekiah", dynasty: "大衛家", prophets: ["以賽亞", "彌迦"], isGood: true, desc: "極高評價！依靠耶和華，廢邱壇，病中求壽延15年，擊退亞述。", start: bceDate(-715, 1), end: bceDate(-686, 1) },
-                { country: "猶大國", king: "瑪拿西", engName: "Manasseh", dynasty: "大衛家", prophets: ["無名先知們"], isGood: false, desc: "猶大歷史上最惡之王，流許多無辜人的血，晚年雖悔改但禍根已種。", start: bceDate(-686, 1), end: bceDate(-642, 1) },
-                { country: "猶大國", king: "亞門", engName: "Amon", dynasty: "大衛家", prophets: [], isGood: false, desc: "效法父親瑪拿西行惡，不肯自卑，被臣僕所殺。", start: bceDate(-642, 1), end: bceDate(-640, 1) },
-                { country: "猶大國", king: "約西亞", engName: "Josiah", dynasty: "大衛家", prophets: ["耶利米", "西番雅", "戶勒大"], isGood: true, desc: "最徹底的改革者！尋回律法書，毀掉全國偶像，盡心歸向主。", start: bceDate(-640, 1), end: bceDate(-609, 6) },
-                { country: "猶大國", king: "約哈斯", engName: "Jehoahaz", dynasty: "大衛家", prophets: ["耶利米"], isGood: false, desc: "行惡，在位三個月後被法老尼哥囚禁並擄往埃及。", start: bceDate(-609, 6), end: bceDate(-609, 9) },
-                { country: "猶大國", king: "約雅敬", engName: "Jehoiakim", dynasty: "大衛家", prophets: ["耶利米", "哈巴谷", "烏利亞"], isGood: false, desc: "行惡，焚燒先知耶利米的書卷，是巴比倫進攻時的王。", start: bceDate(-609, 9), end: bceDate(-598, 12) },
-                { country: "猶大國", king: "約雅斤", engName: "Jehoiachin", dynasty: "大衛家", prophets: ["耶利米", "以西結"], isGood: false, desc: "行惡，在位三個月後被擄往巴比倫，後在異邦獲得優待。", start: bceDate(-598, 12), end: bceDate(-597, 3) },
-                { country: "猶大國", king: "西底家", engName: "Zedekiah", dynasty: "大衛家", prophets: ["耶利米", "以西結"], isGood: false, desc: "末代之王，行惡不聽警告，導致城破殿毀，雙眼被剜擄至巴比倫。", start: bceDate(-597, 3), end: bceDate(-586, 8) },
-
-                // --- 北國以色列 (以色列國) ---
-                { country: "以色列國", king: "耶羅波安一世", engName: "Jeroboam I", dynasty: "耶羅波安王朝", prophets: ["亞希雅", "神人"], isGood: false, desc: "立金牛犢，私設祭司與節期，使以色列陷在罪裡的始作俑者。", start: bceDate(-931, 1), end: bceDate(-910, 1) },
-                { country: "以色列國", king: "拿答", engName: "Nadab", dynasty: "耶羅波安王朝", prophets: [], isGood: false, desc: "行惡，效法他父親所行的罪，被巴沙篡位殺害。", start: bceDate(-910, 1), end: bceDate(-909, 1) },
-                { country: "以色列國", king: "巴沙", engName: "Baasha", dynasty: "巴沙王朝", prophets: ["耶戶(哈拿尼之子)"], isGood: false, desc: "滅耶羅波安家全族，但仍行惡不離金牛犢的罪。", start: bceDate(-909, 1), end: bceDate(-886, 1) },
-                { country: "以色列國", king: "以拉", engName: "Elah", dynasty: "巴沙王朝", prophets: [], isGood: false, desc: "行惡，在臣僕家裡喝醉時被心利殺害。", start: bceDate(-886, 1), end: bceDate(-885, 1) },
-                { country: "以色列國", king: "心利", engName: "Zimri", dynasty: "心利 (單獨在位)", prophets: [], isGood: false, desc: "篡位僅七天，見大勢已去便焚燒宮殿自盡。", start: bceDate(-885, 1), end: bceDate(-885, 2) },
-                { country: "以色列國", king: "暗利", engName: "Omri", dynasty: "暗利王朝", prophets: [], isGood: false, desc: "行惡比以前的王更甚，但他建立了撒瑪利亞城。", start: bceDate(-885, 2), end: bceDate(-874, 1) },
-                { country: "以色列國", king: "亞哈", engName: "Ahab", dynasty: "暗利王朝", prophets: ["以利亞", "米該雅"], isGood: false, desc: "以色列最惡之王，聽從妻耶洗別引進巴力崇拜，與先知以利亞對立。", start: bceDate(-874, 1), end: bceDate(-853, 1) },
-                { country: "以色列國", king: "亞哈謝", engName: "Ahaziah", dynasty: "暗利王朝", prophets: ["以利亞"], isGood: false, desc: "行惡，從樓上欄杆掉下受傷，求問蒼蠅王別西卜而非耶和華。", start: bceDate(-853, 1), end: bceDate(-852, 1) },
-                { country: "以色列國", king: "約蘭", engName: "Joram", dynasty: "暗利王朝", prophets: ["以利沙"], isGood: false, desc: "雖除掉巴力柱像，仍陷在金牛犢罪中，後被耶戶所殺。", start: bceDate(-852, 1), end: bceDate(-841, 1) },
-                { country: "以色列國", king: "耶戶", engName: "Jehu", dynasty: "耶戶王朝", prophets: ["以利沙"], isGood: false, desc: "殲滅亞哈家與巴力，受命除惡，但仍拜金牛犢，未盡心順從律法。", start: bceDate(-841, 1), end: bceDate(-814, 1) },
-                { country: "以色列國", king: "約哈斯", engName: "Jehoahaz", dynasty: "耶戶王朝", prophets: ["以利沙"], isGood: false, desc: "行惡，受亞蘭王欺壓，尋求耶和華後雖得拯救，仍不離罪。", start: bceDate(-814, 1), end: bceDate(-798, 1) },
-                { country: "以色列國", king: "約阿施", engName: "Joash", dynasty: "耶戶王朝", prophets: ["以利沙", "約拿"], isGood: false, desc: "行惡，曾去探望臨終的先知以利沙，並三敗亞蘭人。", start: bceDate(-798, 1), end: bceDate(-782, 1) },
-                { country: "以色列國", king: "耶羅波安二世", engName: "Jeroboam II", dynasty: "耶戶王朝", prophets: ["約拿", "阿摩司", "何西阿"], isGood: false, desc: "行惡，但在位期間國勢強盛，收復許多失地，日子富足。", start: bceDate(-782, 1), end: bceDate(-753, 1) },
-                { country: "以色列國", king: "撒迦利雅", engName: "Zechariah", dynasty: "耶戶王朝", prophets: ["何西阿"], isGood: false, desc: "耶戶第五代子孫，在位六個月後被沙龍公然殺害。", start: bceDate(-753, 1), end: bceDate(-753, 7) },
-                { country: "以色列國", king: "沙龍", engName: "Shallum", dynasty: "沙龍 (單獨在位)", prophets: [], isGood: false, desc: "篡位在位僅一個月，被米拿現殺害。", start: bceDate(-753, 7), end: bceDate(-753, 8) },
-                { country: "以色列國", king: "米拿現", engName: "Menahem", dynasty: "米拿現王朝", prophets: [], isGood: false, desc: "極其殘忍，殺害不歸順的城民，向亞述進貢大量金銀。", start: bceDate(-753, 8), end: bceDate(-742, 1) },
-                { country: "以色列國", king: "比加轄", engName: "Pekahiah", dynasty: "米拿現王朝", prophets: [], isGood: false, desc: "效法他父親米拿現行惡，被將軍比加篡位殺害。", start: bceDate(-742, 1), end: bceDate(-740, 1) },
-                { country: "以色列國", king: "比加", engName: "Pekah", dynasty: "比加 (單獨在位)", prophets: ["俄德"], isGood: false, desc: "與亞蘭聯盟攻打猶大，大批亞述軍進攻，後被何細亞殺害。", start: bceDate(-740, 1), end: bceDate(-732, 1) },
-                { country: "以色列國", king: "何細亞", engName: "Hoshea", dynasty: "何細亞 (末代)", prophets: ["何西阿"], isGood: false, desc: "以色列末代之王，遭亞述滅國，百姓被遷往亞述境內。", start: bceDate(-732, 1), end: bceDate(-722, 1) }
-            ];
-
-            // Add series
-            // https://www.amcharts.com/docs/v5/charts/xy-chart/series/
-            var series = chart.series.push(am5timeline.CurveColumnSeries.new(root, {
-                xAxis: xAxis,
-                yAxis: yAxis,
-                baseAxis: yAxis,
-                valueXField: "end",
-                openValueXField: "start",
-                categoryYField: "country",
-                layer: 10,
-            }));
-
-            var tooltip = am5.Tooltip.new(root, {
-                getFillFromSprite: true,
-                autoTextColor: false,
-                pointerOrientation: "vertical",
-
-                // 顯示格式：[粗體國王名字] (國家) / 年份範圍 / 評價重點
-                labelText: "[bold fontSize: 20px]{country}-{king}({engName})[/]  [fontSize: 14px]{openValueX.formatDate('yyyy MMM')} - {valueX.formatDate('yyyy MMM')}[/]\n家族: {dynasty}[/], 申言者: {prophets}\n\n[italic]{desc}[/]"
-            });
-
-            series.set("tooltip", tooltip);
-
-            series.columns.template.setAll({
-                // 將 height 從 60% 改大（例如 120% 會變得很粗，30% 會變得很細）
-                height: am5.percent(60),
-
-                tooltipText: "{king}", // 觸發 Tooltip
-                interactive: true,
-
-                stroke: am5.color(0xffffff),     // 邊界顏色 (白色)
-                strokeWidth: 1,                  // 邊界寬度 (1 像素)
-                strokeOpacity: 1                 // 邊界透明度 (確保顯示)
-            });
-
-            // 針對 Tooltip 本身的設定
-            series.get("tooltip").setAll({
-                dy: -15, // 讓 Tooltip 距離線條中心向上偏移 20 像素
-                pointerOrientation: "vertical", // 讓尖角朝下指向線條
-                getFillFromSprite: true, // 讓 Tooltip 邊框顏色跟隨線條顏色
-                layer: 100,
-            });
-
-            series.bullets.push(function () {
-                var label = am5.Label.new(root, {
-                    text: "{king}",
-                    fontSize: 16,
-                    fontWeight: "bold",
-                    centerX: am5.p50,
+                var yRenderer = am5timeline.AxisRendererCurveY.new(root, {});
+                yRenderer.labels.template.setAll({
                     centerY: am5.p50,
-                    autoRotate: true,
-                    populateText: true,
+                    centerX: am5.p100,
+                    fontSize: isMobile ? 15 : 16,
+                    fontWeight: "bold"
+                });
+                yRenderer.grid.template.set("forceHidden", true);
+
+                var xRenderer = am5timeline.AxisRendererCurveX.new(root, {
+                    yRenderer: yRenderer,
+                    strokeDasharray: [4, 2],
+                    strokeOpacity: 0.5,
+                    stroke: am5.color(0x000000)
+                });
+
+                xRenderer.labels.template.setAll({
+                    centerY: am5.p50,
+                    fontSize: isMobile ? 13 : 12,
+                    minPosition: 0.01
+                });
+
+                xRenderer.labels.template.setup = function (target) {
+                    target.set("layer", 30);
+                    target.set("background", am5.Rectangle.new(root, {
+                        fill: am5.color(0xffffff),
+                        fillOpacity: 1
+                    }));
+                };
+
+                var yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, {
+                    maxDeviation: 0,
+                    categoryField: "country",
+                    renderer: yRenderer
+                }));
+
+                var xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
+                    baseInterval: { timeUnit: "month", count: 1 },
+                    renderer: xRenderer,
+                    tooltip: am5.Tooltip.new(root, {})
+                }));
+
+                var series = chart.series.push(am5timeline.CurveColumnSeries.new(root, {
+                    xAxis: xAxis,
+                    yAxis: yAxis,
+                    baseAxis: yAxis,
+                    valueXField: "end",
+                    openValueXField: "start",
+                    categoryYField: "country",
                     layer: 10
+                }));
+
+                var tooltip = am5.Tooltip.new(root, {
+                    getFillFromSprite: true,
+                    autoTextColor: false,
+                    pointerOrientation: "vertical",
+                    labelText: "[bold fontSize: 18px]{country}-{king}({engName})[/]  [fontSize: 13px]{periodText}[/]\n家族: {dynasty}, 申言者: {prophets}\n\n[italic]{desc}[/]"
                 });
 
-                // --- 條件 1：文字顏色 (Fill) ---
-                label.adapters.add("fill", function (fill, target) {
-                    var isGood = target.dataItem.dataContext.isGood;
-                    // 好王用金黃色，其餘用白色
-                    return isGood ? am5.color(0xfffb00) : am5.color(0xffffff);
+                series.set("tooltip", tooltip);
+
+                series.columns.template.setAll({
+                    height: am5.percent(65),
+                    tooltipText: "{king}",
+                    interactive: true,
+                    stroke: am5.color(0xffffff),
+                    strokeWidth: 1,
+                    strokeOpacity: 1
                 });
 
-                // --- 條件 2：螢光發光效果 (Shadow) ---
-                label.adapters.add("shadowColor", function (shadowColor, target) {
-                    var isGood = target.dataItem.dataContext.isGood;
-                    // 好王發黃光，其餘僅使用黑色陰影確保在深色線上可讀
-                    return isGood ? am5.color(0xfffb00) : am5.color(0x000000);
+                series.get("tooltip").setAll({
+                    dy: -15,
+                    pointerOrientation: "vertical",
+                    getFillFromSprite: true,
+                    layer: 100
                 });
 
-                label.adapters.add("shadowBlur", function (shadowBlur, target) {
-                    var isGood = target.dataItem.dataContext.isGood;
-                    // 好王發光半徑較大(螢光感)，其餘僅淡淡陰影
-                    return isGood ? 15 : 5;
+                series.bullets.push(function () {
+                    var label = am5.Label.new(root, {
+                        text: "{king}",
+                        fontSize: isMobile ? 15 : 16,
+                        fontWeight: "bold",
+                        centerX: am5.p50,
+                        centerY: am5.p50,
+                        autoRotate: true,
+                        populateText: true,
+                        layer: 10
+                    });
+
+                    label.adapters.add("fill", function (fill, target) {
+                        var isGood = target.dataItem.dataContext.isGood;
+                        return isGood ? am5.color(0xfffb00) : am5.color(0xffffff);
+                    });
+
+                    label.adapters.add("shadowColor", function (shadowColor, target) {
+                        var isGood = target.dataItem.dataContext.isGood;
+                        return isGood ? am5.color(0xfffb00) : am5.color(0x000000);
+                    });
+
+                    label.adapters.add("shadowBlur", function (shadowBlur, target) {
+                        var isGood = target.dataItem.dataContext.isGood;
+                        return isGood ? 15 : 5;
+                    });
+
+                    label.adapters.add("stroke", function () {
+                        return am5.color(0x000000);
+                    });
+
+                    label.set("strokeWidth", 1);
+                    label.set("paintOrder", "stroke");
+
+                    return am5.Bullet.new(root, {
+                        locationX: 0.5,
+                        sprite: label
+                    });
                 });
 
-                // --- 條件 3：描邊效果 (為了讓黃色字在淺色線上也清晰) ---
-                label.adapters.add("stroke", function (stroke, target) {
-                    var isGood = target.dataItem.dataContext.isGood;
-                    // 統一加上黑色極細描邊，增加對比度
-                    return am5.color(0x000000);
+                series.columns.template.adapters.add("fill", function (fill, target) {
+                    return chart.get("colors").getIndex(series.dataItems.indexOf(target.dataItem));
                 });
 
-                label.set("strokeWidth", 1);
-                label.set("paintOrder", "stroke");
+                series.data.setAll(KINGS_DATA);
 
-                return am5.Bullet.new(root, {
-                    locationX: 0.5,
-                    sprite: label
-                });
+                yAxis.data.setAll([
+                    { country: "猶大國" },
+                    { country: "以色列國" }
+                ]);
+
+                series.appear(1000);
+                chart.appear(1000, 100);
             });
+        }
 
+        function switchView(mode) {
+            const mobileSec = document.getElementById("mobile-section");
+            const chartSec = document.getElementById("chart-section");
+            const btnTimeline = document.getElementById("btnTimelineMode");
+            const btnChart = document.getElementById("btnChartMode");
+            const filters = document.getElementById("timelineFilters");
 
+            if (mode === "timeline") {
+                mobileSec.classList.remove("hidden");
+                chartSec.classList.add("hidden");
+                filters.classList.remove("hidden");
+                btnTimeline.classList.add("active");
+                btnChart.classList.remove("active");
+                renderMobileCards();
+            } else {
+                mobileSec.classList.add("hidden");
+                chartSec.classList.remove("hidden");
+                filters.classList.add("hidden");
+                btnChart.classList.add("active");
+                btnTimeline.classList.remove("active");
+                initAmChart();
+            }
+        }
 
-            series.columns.template.adapters.add("fill", function (fill, target) {
-                return chart.get("colors").getIndex(series.dataItems.indexOf(target.dataItem));
-            })
-
-            series.data.setAll(data);
-
-            yAxis.data.setAll([
-                { country: "猶大國" },
-                { country: "以色列國" }
-            ]);
-
-            // Animate chart and series in
-            // https://www.amcharts.com/docs/v5/concepts/animations/#Initial_animation
-            series.appear(1000);
-            chart.appear(1000, 100);
-
-        }); // end am5.ready()
+        window.addEventListener("DOMContentLoaded", function () {
+            const isSmallScreen = window.innerWidth <= 820;
+            renderMobileCards();
+            if (isSmallScreen) {
+                switchView("timeline");
+            } else {
+                switchView("chart");
+            }
+        });
     </script>
-
 </body>
 </html>
