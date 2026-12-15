@@ -79,6 +79,21 @@
       display: none;
     }
 
+    /* 手機端縮減每層縮排，並為深層節點保留足夠可讀寬度 */
+    @media (max-width: 640px) {
+      .tree-children {
+        margin-left: 0.55rem;
+        padding-left: 0.65rem;
+      }
+      .tree-node-row::before {
+        left: -0.65rem;
+        width: 0.5rem;
+      }
+      .tree-node-card {
+        min-width: 240px;
+      }
+    }
+
     /* SVG 畫布抓取游標 */
     .svg-grab {
       cursor: grab;
@@ -219,8 +234,8 @@
       </div>
 
       <!-- 視圖 A：互動譜系樹 (Tree View) -->
-      <div id="treeViewContainer" class="w-full bg-white border border-parchment-300 rounded-2xl p-4 sm:p-6 shadow-sm min-h-[540px]">
-        <div id="treeContent" class="space-y-6"></div>
+      <div id="treeViewContainer" class="w-full bg-white border border-parchment-300 rounded-2xl p-3 sm:p-6 shadow-sm min-h-[540px] overflow-x-auto">
+        <div id="treeContent" class="space-y-6 w-max min-w-full"></div>
       </div>
 
       <!-- 視圖 B：橫向視覺脈絡圖 (SVG Graph View) -->
@@ -1725,7 +1740,7 @@
           }
 
           <div data-select-id="${person.id}"
-            class="flex-1 cursor-pointer border rounded-xl px-3.5 py-2 transition ${cardClasses}">
+            class="tree-node-card flex-1 cursor-pointer border rounded-xl px-3.5 py-2 transition ${cardClasses}">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-parchment-200/80 text-parchment-800">
                 ${escapeHtml(person.gen)}
