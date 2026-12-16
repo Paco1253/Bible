@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>生命讀經 1984 篇合併平衡閱讀進度表</title>
+  <title>生命讀經閱讀進度表（新舊約合併 / 僅舊約 / 僅新約）</title>
   <style>
     :root {
       --primary: #2b5876;
@@ -33,11 +33,11 @@
     }
     .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 2px solid var(--bg); padding-bottom: 8px; }
     .grid-controls {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px;
     }
     label.title { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.9rem; }
-    input[type="number"], input[type="date"] {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff;
+    input[type="number"], input[type="date"], select.control-select {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; color: var(--text);
     }
     .weekdays { display: flex; flex-wrap: wrap; gap: 6px; }
     .weekdays label {
@@ -144,7 +144,7 @@
     .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
 
-    /* 手機 / 平板 / 觸控螢幕（含 iOS Edge 980px 虛擬視口）：強制上下兩行卡片 */
+    /* 手機 / 平板 / 觸控螢幕：強制上下兩行卡片 */
     @media (max-width: 1024px), (pointer: coarse) {
       header h1 { font-size: 1.18rem; }
       .card { padding: 14px; }
@@ -165,7 +165,6 @@
         border-color: #bbf7d0;
       }
 
-      /* 上下兩行明確佈局：第 1 行資訊列，第 2 行閱讀篇目 */
       .day-main {
         display: flex;
         flex-wrap: wrap;
@@ -195,17 +194,25 @@
 
 <header>
   <h1>📖 生命讀經閱讀進度表（1,984 篇）</h1>
-  <p>舊約 867 篇＋新約 1,117 篇平衡搭配｜連接臺灣福音書房</p>
+  <p>支援新舊約合併、僅讀舊約（867 篇）、僅讀新約（1,117 篇）｜連接臺灣福音書房</p>
 </header>
 
 <div class="container">
   <!-- 1. 計畫設定 -->
   <div class="card">
-    <h2>1. 合併閱讀計畫設定</h2>
+    <h2>1. 閱讀計畫設定</h2>
     <div class="grid-controls">
       <div>
-        <label class="title" for="yearsInput">預計幾年讀完（1 ～ 5 年）</label>
-        <input type="number" id="yearsInput" min="1" max="5" step="0.5" value="2" />
+        <label class="title" for="modeSelect">閱讀範圍模式</label>
+        <select id="modeSelect" class="control-select">
+          <option value="BOTH">新舊約合併平衡（共 1,984 篇）</option>
+          <option value="OT">僅讀舊約（共 867 篇）</option>
+          <option value="NT">僅讀新約（共 1,117 篇）</option>
+        </select>
+      </div>
+      <div>
+        <label class="title" for="yearsInput">預計幾年讀完（0.5 ～ 5 年）</label>
+        <input type="number" id="yearsInput" min="0.5" max="5" step="0.5" value="2" />
       </div>
       <div>
         <label class="title" for="startDateInput">開始閱讀日期</label>
@@ -233,7 +240,7 @@
     </div>
 
     <div class="btn-group">
-      <button type="button" id="generateBtn" class="btn-primary">🔄 產生 / 更新合併計畫</button>
+      <button type="button" id="generateBtn" class="btn-primary">🔄 產生 / 更新閱讀計畫</button>
       <button type="button" class="btn-success" onclick="exportJSON()">💾 匯出進度 (JSON)</button>
       <button type="button" class="btn-outline" onclick="exportCSV()">📊 匯出計畫表 (CSV)</button>
       <label class="file-btn btn-outline">
@@ -247,7 +254,7 @@
 
   <!-- 2. 總進度 -->
   <div class="card">
-    <h2>2. 目前閱讀總進度</h2>
+    <h2>2. 目前閱讀進度</h2>
     <div class="progress-stats">
       <span id="progressText">已完成：0 / 1,984 篇 (0.0%)</span>
       <span id="planSummaryText">尚未產生計畫</span>
@@ -262,7 +269,7 @@
 
   <!-- 3. 每日閱讀清單 -->
   <div class="card">
-    <h2>3. 每日合併閱讀清單（點擊卡片展開單篇連結）</h2>
+    <h2>3. 每日閱讀清單（點擊卡片展開單篇連結）</h2>
     <div class="filter-bar">
       <select id="statusFilter" onchange="renderList(1)">
         <option value="all">顯示全部天數</option>
@@ -289,7 +296,7 @@
 
 <script>
 const BOOKS = [
-  // 舊約 867 篇（3202-4068）
+  // 舊約 867 篇
   { testament: "OT", abbr: "創", name: "創世記", count: 120, code: "1" },
   { testament: "OT", abbr: "出", name: "出埃及記", count: 185, code: "2" },
   { testament: "OT", abbr: "利", name: "利未記", count: 64, code: "3" },
@@ -327,7 +334,7 @@ const BOOKS = [
   { testament: "OT", abbr: "亞", name: "撒迦利亞書", count: 15, code: "38" },
   { testament: "OT", abbr: "瑪", name: "瑪拉基書", count: 4, code: "39" },
 
-  // 新約 1117 篇（4069-5185）
+  // 新約 1117 篇
   { testament: "NT", abbr: "太", name: "馬太福音", count: 72, code: "40" },
   { testament: "NT", abbr: "可", name: "馬可福音", count: 70, code: "41" },
   { testament: "NT", abbr: "路", name: "路加福音", count: 79, code: "42" },
@@ -383,9 +390,14 @@ BOOKS.forEach(book => {
   }
 });
 
-const TOTAL_COUNT = OT_MESSAGES.length + NT_MESSAGES.length; // 1984
-const STORAGE_KEY = "life_study_merged_balanced_v3";
+const ALL_TOTAL_COUNT = OT_MESSAGES.length + NT_MESSAGES.length; // 1984
+const STORAGE_KEY = "life_study_v5_modes";
 const WEEKDAY_NAMES = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+const MODE_LABELS = {
+  BOTH: "新舊約合併",
+  OT: "僅讀舊約",
+  NT: "僅讀新約"
+};
 
 function getLocalTodayStr() {
   const now = new Date();
@@ -398,6 +410,7 @@ function getLocalTodayStr() {
 const TODAY_STR = getLocalTodayStr();
 
 let appState = {
+  mode: "BOTH", // "BOTH" | "OT" | "NT"
   years: 2,
   startDate: TODAY_STR,
   weekdays: [0, 1, 2, 3, 4, 5, 6],
@@ -419,18 +432,21 @@ window.addEventListener("DOMContentLoaded", () => {
   const genBtn = document.getElementById("generateBtn");
   if (genBtn) genBtn.addEventListener("click", generateAndSavePlan);
 
-  const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("life_study_merged_balanced_v2");
+  const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("life_study_merged_balanced_v3");
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
       appState = { ...appState, ...parsed };
+      if (!["BOTH", "OT", "NT"].includes(appState.mode)) {
+        appState.mode = "BOTH";
+      }
     } catch (e) {
       console.error("讀取紀錄失敗", e);
     }
   }
 
   if (!Array.isArray(appState.schedule) || appState.schedule.length === 0) {
-    buildMergedSchedule();
+    buildSchedule();
   }
 
   applyInputsFromState();
@@ -440,6 +456,7 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 function applyInputsFromState() {
+  document.getElementById("modeSelect").value = appState.mode || "BOTH";
   document.getElementById("yearsInput").value = appState.years;
   document.getElementById("startDateInput").value = appState.startDate || TODAY_STR;
   document.getElementById("autoMarkCheckbox").checked = appState.autoMarkOnOpen !== false;
@@ -462,9 +479,10 @@ function toggleAutoMarkSetting(checked) {
 }
 
 function generateAndSavePlan() {
+  const mode = document.getElementById("modeSelect").value;
   const years = parseFloat(document.getElementById("yearsInput").value);
-  if (isNaN(years) || years < 1 || years > 5) {
-    alert("請輸入 1 到 5 年之間的年數！");
+  if (isNaN(years) || years < 0.5 || years > 5) {
+    alert("請輸入 0.5 到 5 年之間的年數！");
     return;
   }
 
@@ -480,20 +498,21 @@ function generateAndSavePlan() {
     return;
   }
 
+  appState.mode = mode;
   appState.years = years;
   appState.startDate = startDate;
   appState.weekdays = weekdays;
   expandedDayNum = null;
   currentPage = 1;
 
-  buildMergedSchedule();
+  buildSchedule();
   saveToLocalStorage();
   updateProgressUI();
   renderList(1);
 
   const now = new Date();
   const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
-  setNotice(`✅ 已於 ${timeStr} 產生 ${years} 年合併閱讀計畫（共 ${appState.schedule.length} 個閱讀日）！`);
+  setNotice(`✅ 已於 ${timeStr} 產生【${MODE_LABELS[mode]}】${years} 年閱讀計畫（共 ${appState.schedule.length} 個閱讀日）！`);
 }
 
 function resetProgress() {
@@ -512,7 +531,8 @@ function formatRange(msgs) {
   return `${msgs[0].shortLabel} - ${msgs[msgs.length - 1].shortLabel}`;
 }
 
-function buildMergedSchedule() {
+function buildSchedule() {
+  const mode = appState.mode || "BOTH";
   const parts = String(appState.startDate).split("-").map(Number);
   const start = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
   const totalSpanDays = Math.max(1, Math.round(appState.years * 365));
@@ -533,19 +553,49 @@ function buildMergedSchedule() {
     cursor.setDate(cursor.getDate() + 1);
   }
 
-  const totalDays = Math.min(Math.max(readingDates.length, 1), TOTAL_COUNT);
+  // 單讀舊約或單讀新約模式
+  if (mode === "OT" || mode === "NT") {
+    const sourceMsgs = mode === "OT" ? OT_MESSAGES : NT_MESSAGES;
+    const totalTarget = sourceMsgs.length;
+    const totalDays = Math.min(Math.max(readingDates.length, 1), totalTarget);
+    const schedule = [];
 
+    for (let d = 0; d < totalDays; d++) {
+      const startIdx = Math.floor((d * totalTarget) / totalDays);
+      const endIdx = Math.floor(((d + 1) * totalTarget) / totalDays);
+      const dayMsgs = sourceMsgs.slice(startIdx, endIdx);
+      const count = dayMsgs.length;
+
+      schedule.push({
+        day: d + 1,
+        date: readingDates[d].dateStr,
+        weekday: readingDates[d].weekday,
+        rangeSummary: formatRange(dayMsgs),
+        mixSummary: mode === "OT" ? `舊約 ${count} 篇` : `新約 ${count} 篇`,
+        totalCount: count,
+        otCount: mode === "OT" ? count : 0,
+        ntCount: mode === "NT" ? count : 0,
+        uids: dayMsgs.map(m => m.uid)
+      });
+    }
+
+    appState.schedule = schedule;
+    return;
+  }
+
+  // 新舊約合併平衡模式（BOTH）
+  const totalDays = Math.min(Math.max(readingDates.length, 1), ALL_TOTAL_COUNT);
   const dayQuotas = [];
   for (let d = 0; d < totalDays; d++) {
-    const startPos = Math.floor((d * TOTAL_COUNT) / totalDays);
-    const endPos = Math.floor(((d + 1) * TOTAL_COUNT) / totalDays);
+    const startPos = Math.floor((d * ALL_TOTAL_COUNT) / totalDays);
+    const endPos = Math.floor(((d + 1) * ALL_TOTAL_COUNT) / totalDays);
     dayQuotas.push(endPos - startPos);
   }
 
   let otCursor = 0;
   let ntCursor = 0;
   let otFrac = 0;
-  const otRatio = OT_MESSAGES.length / TOTAL_COUNT;
+  const otRatio = OT_MESSAGES.length / ALL_TOTAL_COUNT;
   const schedule = [];
 
   for (let d = 0; d < totalDays; d++) {
@@ -622,9 +672,8 @@ function isDayCompleted(dayItem, doneSet) {
 }
 
 function updateProgressUI() {
+  const mode = appState.mode || "BOTH";
   const doneSet = new Set(appState.completedUids);
-  const doneCount = Array.from(doneSet).filter(uid => MSG_BY_UID.has(uid)).length;
-  const pct = ((doneCount / TOTAL_COUNT) * 100).toFixed(1);
 
   let otDone = 0;
   let ntDone = 0;
@@ -635,16 +684,33 @@ function updateProgressUI() {
     else if (msg.testament === "NT") ntDone++;
   });
 
+  let activeDone = otDone + ntDone;
+  let activeTotal = ALL_TOTAL_COUNT;
+  let breakdownStr = "";
+
+  if (mode === "OT") {
+    activeDone = otDone;
+    activeTotal = OT_MESSAGES.length;
+    breakdownStr = `累計總進度（僅讀舊約）：${otDone} / ${OT_MESSAGES.length} 篇`;
+  } else if (mode === "NT") {
+    activeDone = ntDone;
+    activeTotal = NT_MESSAGES.length;
+    breakdownStr = `累計總進度（僅讀新約）：${ntDone} / ${NT_MESSAGES.length} 篇`;
+  } else {
+    breakdownStr = `累計總進度（新舊約合併）：${activeDone} / ${ALL_TOTAL_COUNT} 篇（舊約 ${otDone} / ${OT_MESSAGES.length} 篇、新約 ${ntDone} / ${NT_MESSAGES.length} 篇）`;
+  }
+
+  const pct = ((activeDone / activeTotal) * 100).toFixed(1);
+
   document.getElementById("progressText").textContent =
-    `已完成：${doneCount} / ${TOTAL_COUNT} 篇 (${pct}%)`;
+    `【${MODE_LABELS[mode]}】已完成：${activeDone} / ${activeTotal} 篇 (${pct}%)`;
   document.getElementById("progressBar").style.width = `${pct}%`;
-  document.getElementById("breakdownText").textContent =
-    `舊約進度：${otDone} / ${OT_MESSAGES.length} 篇 ｜ 新約進度：${ntDone} / ${NT_MESSAGES.length} 篇`;
+  document.getElementById("breakdownText").textContent = breakdownStr;
 
   if (appState.schedule.length > 0) {
     const firstDate = appState.schedule[0].date;
     const lastDate = appState.schedule[appState.schedule.length - 1].date;
-    const avg = (TOTAL_COUNT / appState.schedule.length).toFixed(1);
+    const avg = (activeTotal / appState.schedule.length).toFixed(1);
     document.getElementById("planSummaryText").textContent =
       `共 ${appState.schedule.length} 個閱讀日（${firstDate} ～ ${lastDate}，平均每日 ${avg} 篇）`;
   }
@@ -726,13 +792,11 @@ function renderList(page = 1) {
 }
 
 function buildDetailHtml(item, doneSet) {
+  const mode = appState.mode || "BOTH";
   const otMsgs = item.uids.map(u => MSG_BY_UID.get(u)).filter(m => m && m.testament === "OT");
   const ntMsgs = item.uids.map(u => MSG_BY_UID.get(u)).filter(m => m && m.testament === "NT");
 
   const renderCol = (title, msgs, colClass) => {
-    if (!msgs || msgs.length === 0) {
-      return `<div class="detail-col ${colClass}"><strong>${title}</strong><p style="color:#888;margin:8px 0 0 0;">本日無此約篇目</p></div>`;
-    }
     const listHtml = msgs.map(msg => {
       const isDone = doneSet.has(msg.uid);
       return `
@@ -754,11 +818,18 @@ function buildDetailHtml(item, doneSet) {
     `;
   };
 
+  const colsHtml = [];
+  if (mode === "OT" || (mode === "BOTH" && otMsgs.length > 0)) {
+    colsHtml.push(renderCol("📜 舊約篇目", otMsgs, "ot-col"));
+  }
+  if (mode === "NT" || (mode === "BOTH" && ntMsgs.length > 0)) {
+    colsHtml.push(renderCol("✝️ 新約篇目", ntMsgs, "nt-col"));
+  }
+
   return `
     <div style="margin-bottom:8px;font-size:0.92rem;"><strong>📖 第 ${item.day} 天（${item.date}）閱讀篇目明細：</strong></div>
     <div class="detail-grid">
-      ${renderCol("📜 舊約篇目", otMsgs, "ot-col")}
-      ${renderCol("✝️ 新約篇目", ntMsgs, "nt-col")}
+      ${colsHtml.join("")}
     </div>
   `;
 }
@@ -821,18 +892,19 @@ function jumpToToday() {
 
 function exportJSON() {
   const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
-  downloadBlob(blob, `生命讀經合併進度_${TODAY_STR}.json`);
+  downloadBlob(blob, `生命讀經進度_${MODE_LABELS[appState.mode || "BOTH"]}_${TODAY_STR}.json`);
 }
 
 function exportCSV() {
   const doneSet = new Set(appState.completedUids);
-  let csv = "\uFEFF天數,日期,星期,當日閱讀範圍,新舊約搭配,總篇數,舊約篇數,新約篇數,篇目UID清單,已完成UID清單\n";
+  let csv = "\uFEFF天數,日期,星期,閱讀模式,當日閱讀範圍,篇數搭配,總篇數,舊約篇數,新約篇數,篇目UID清單,已完成UID清單\n";
   appState.schedule.forEach(item => {
     const doneInDay = item.uids.filter(uid => doneSet.has(uid));
     csv += [
       item.day,
       item.date,
       item.weekday,
+      `"${MODE_LABELS[appState.mode || "BOTH"]}"`,
       `"${item.rangeSummary}"`,
       `"${item.mixSummary}"`,
       item.totalCount,
@@ -844,7 +916,7 @@ function exportCSV() {
   });
 
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  downloadBlob(blob, `生命讀經合併計畫表_${TODAY_STR}.csv`);
+  downloadBlob(blob, `生命讀經計畫表_${MODE_LABELS[appState.mode || "BOTH"]}_${TODAY_STR}.csv`);
 }
 
 function downloadBlob(blob, filename) {
@@ -877,21 +949,21 @@ function handleImport(event) {
 
         for (let i = 1; i < lines.length; i++) {
           const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
-          if (cols.length >= 9) {
-            const uids = clean(cols[8]).split(";").filter(Boolean);
+          if (cols.length >= 10) {
+            const uids = clean(cols[9]).split(";").filter(Boolean);
             newSchedule.push({
               day: Number(clean(cols[0])),
               date: clean(cols[1]),
               weekday: clean(cols[2]),
-              rangeSummary: clean(cols[3]),
-              mixSummary: clean(cols[4]),
-              totalCount: Number(clean(cols[5])),
-              otCount: Number(clean(cols[6])),
-              ntCount: Number(clean(cols[7])),
+              rangeSummary: clean(cols[4]),
+              mixSummary: clean(cols[5]),
+              totalCount: Number(clean(cols[6])),
+              otCount: Number(clean(cols[7])),
+              ntCount: Number(clean(cols[8])),
               uids
             });
-            if (cols[9]) {
-              clean(cols[9]).split(";").filter(Boolean).forEach(u => newDone.add(u));
+            if (cols[10]) {
+              clean(cols[10]).split(";").filter(Boolean).forEach(u => newDone.add(u));
             }
           }
         }
@@ -904,7 +976,7 @@ function handleImport(event) {
       saveToLocalStorage();
       updateProgressUI();
       renderList(1);
-      setNotice("📂 匯入成功！已更新合併閱讀計畫與進度。");
+      setNotice("📂 匯入成功！已更新閱讀計畫與進度。");
     } catch (err) {
       alert("匯入失敗：" + err.message);
     }
