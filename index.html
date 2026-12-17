@@ -434,6 +434,9 @@
       GitHub Repository：
       <a href="https://github.com/Paco1253/Bible" target="_blank" rel="noopener noreferrer">github.com/Paco1253/Bible</a>
     </p>
+    <p style="margin-top: 0.5rem;">
+      👁️ 本站總瀏覽人次：<strong id="visitCountValue">載入中...</strong>
+    </p>
   </footer>
 
   <script>
@@ -484,6 +487,41 @@
       const fullUrl = getBaseUrl() + encodeURI(filename);
       copyText(fullUrl, btn, "複製連結");
     }
+
+    // 本站總瀏覽人次計數器（搭配 sessionStorage 避免同一分頁重整灌水）
+    (function () {
+      const el = document.getElementById("visitCountValue");
+      if (!el) return;
+
+      const namespace = "paco1253-bible";
+      const key = "total-visits";
+      const sessionFlag = "bible_site_counted_session";
+      const cachedCount = sessionStorage.getItem("bible_site_visit_count");
+
+      if (sessionStorage.getItem(sessionFlag) && cachedCount) {
+        el.textContent = Number(cachedCount).toLocaleString();
+        return;
+      }
+
+      fetch(`https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`)
+        .then((res) => {
+          if (!res.ok) throw new Error("計數服務回應異常");
+          return res.json();
+        })
+        .then((data) => {
+          const count = data.count ?? data.value;
+          if (typeof count === "number") {
+            el.textContent = count.toLocaleString();
+            sessionStorage.setItem(sessionFlag, "1");
+            sessionStorage.setItem("bible_site_visit_count", String(count));
+          } else {
+            el.textContent = "—";
+          }
+        })
+        .catch(() => {
+          el.textContent = "暫無法取得";
+        });
+    })();
   </script>
 </body>
 </html>
