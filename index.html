@@ -312,20 +312,27 @@
     footer {
       text-align: center;
       padding: 1.5rem 1rem 2rem;
-      font-size: 0.84rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
       border-top: 1px solid var(--border-light);
-      background: #f5efe4/60;
+      background: #f5efe4;
     }
 
-    footer a {
+    .visit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      color: var(--text-main);
+    }
+
+    .visit-badge strong {
       color: var(--accent-blue);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
+      font-variant-numeric: tabular-nums;
     }
 
     @media (max-width: 640px) {
@@ -401,11 +408,11 @@
             <span class="tag">歷史軸線 · 諸王申言者</span>
           </div>
           <h2>列王記諸王對照圖</h2>
-          <p>以蛇形互動時間軸呈現南國猶大與北國以色列歷代君王在位年代、所屬王朝與同期申言者。</p>
+          <p>支援手機閱讀卡片模式與電腦蛇形時間軸，呈現南國猶大與北國以色列歷代君王在位年代、所屬王朝與同期申言者。</p>
           <ul class="feature-list">
             <li>同步對照南北兩國君王在位起訖年份（主前 931 至 586 年）</li>
-            <li>金色光暈標示行耶和華眼中看為正的猶大好王</li>
-            <li>滑鼠懸停即可查看朝代、同期先知與生平評價摘要</li>
+            <li>金色標示行耶和華眼中看為正的猶大好王</li>
+            <li>手機端自動切換大字體卡片模式，並支援王國篩選與搜尋</li>
           </ul>
         </div>
         <div class="card-actions">
@@ -430,13 +437,9 @@
   </main>
 
   <footer>
-    <p>
-      GitHub Repository：
-      <a href="https://github.com/Paco1253/Bible" target="_blank" rel="noopener noreferrer">github.com/Paco1253/Bible</a>
-    </p>
-    <p style="margin-top: 0.5rem;">
+    <span class="visit-badge">
       👁️ 本站總瀏覽人次：<strong id="visitCountValue">載入中...</strong>
-    </p>
+    </span>
   </footer>
 
   <script>
@@ -488,7 +491,7 @@
       copyText(fullUrl, btn, "複製連結");
     }
 
-    // 本站總瀏覽人次計數器（搭配 sessionStorage 避免同一分頁重整灌水）
+    // 本站總瀏覽人次計數器（含備援端點與逾時保護）
     (function () {
       const el = document.getElementById("visitCountValue");
       if (!el) return;
@@ -498,29 +501,43 @@
       const sessionFlag = "bible_site_counted_session";
       const cachedCount = sessionStorage.getItem("bible_site_visit_count");
 
-      if (sessionStorage.getItem(sessionFlag) && cachedCount) {
+      if (cachedCount && !Number.isNaN(Number(cachedCount))) {
         el.textContent = Number(cachedCount).toLocaleString();
-        return;
       }
 
-      fetch(`https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`)
-        .then((res) => {
-          if (!res.ok) throw new Error("計數服務回應異常");
-          return res.json();
-        })
-        .then((data) => {
-          const count = data.count ?? data.value;
-          if (typeof count === "number") {
-            el.textContent = count.toLocaleString();
-            sessionStorage.setItem(sessionFlag, "1");
-            sessionStorage.setItem("bible_site_visit_count", String(count));
-          } else {
-            el.textContent = "—";
+      const action = sessionStorage.getItem(sessionFlag) ? "get" : "up";
+      const endpoints = [
+        `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/${action}`,
+        `https://counterapi.com/api/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/${action}`
+      ];
+
+      async function tryFetchCount() {
+        for (const url of endpoints) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 5000);
+            const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const raw = data.count ?? data.value ?? data.data?.up_count ?? data.data?.count;
+            const num = Number(raw);
+            if (!Number.isNaN(num) && num >= 0) {
+              el.textContent = num.toLocaleString();
+              sessionStorage.setItem(sessionFlag, "1");
+              sessionStorage.setItem("bible_site_visit_count", String(num));
+              return;
+            }
+          } catch (err) {
+            // 嘗試下一個端點
           }
-        })
-        .catch(() => {
-          el.textContent = "暫無法取得";
-        });
+        }
+        if (!cachedCount) {
+          el.textContent = "目前無法連線計數服務";
+        }
+      }
+
+      tryFetchCount();
     })();
   </script>
 </body>
