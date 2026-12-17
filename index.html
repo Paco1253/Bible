@@ -491,53 +491,57 @@
       copyText(fullUrl, btn, "複製連結");
     }
 
-    // 本站總瀏覽人次計數器（含備援端點與逾時保護）
+    // 本站總瀏覽人次計數器（Google Apps Script + Google 試算表）
     (function () {
       const el = document.getElementById("visitCountValue");
       if (!el) return;
 
-      const namespace = "paco1253-bible";
-      const key = "total-visits";
+      // 請將下方網址替換為你部署後的 Google Apps Script Web App 網址
+      const GAS_COUNTER_URL = "https://script.google.com/macros/s/AKfycbxqsHAMlSZUCVwtTeGIwKrcBQomyI2wfzB3lGI_tmLTZiur7BnhXwxFZeI8YzmCtLhmJQ/exec";
+      const COUNTER_KEY = "bible_total";
       const sessionFlag = "bible_site_counted_session";
       const cachedCount = sessionStorage.getItem("bible_site_visit_count");
+
+      if (!GAS_COUNTER_URL) {
+        el.textContent = "尚未設定計數網址";
+        return;
+      }
 
       if (cachedCount && !Number.isNaN(Number(cachedCount))) {
         el.textContent = Number(cachedCount).toLocaleString();
       }
 
       const action = sessionStorage.getItem(sessionFlag) ? "get" : "up";
-      const endpoints = [
-        `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/${action}`,
-        `https://counterapi.com/api/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/${action}`
-      ];
+      const endpoint = `${GAS_COUNTER_URL}?key=${encodeURIComponent(COUNTER_KEY)}&action=${encodeURIComponent(action)}`;
 
-      async function tryFetchCount() {
-        for (const url of endpoints) {
-          try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 5000);
-            const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-            clearTimeout(timer);
-            if (!res.ok) continue;
-            const data = await res.json();
-            const raw = data.count ?? data.value ?? data.data?.up_count ?? data.data?.count;
-            const num = Number(raw);
-            if (!Number.isNaN(num) && num >= 0) {
-              el.textContent = num.toLocaleString();
-              sessionStorage.setItem(sessionFlag, "1");
-              sessionStorage.setItem("bible_site_visit_count", String(num));
-              return;
-            }
-          } catch (err) {
-            // 嘗試下一個端點
+      async function fetchGasCount() {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 8000);
+          const res = await fetch(endpoint, {
+            method: "GET",
+            signal: controller.signal,
+            cache: "no-store"
+          });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const num = Number(data.count);
+          if (!Number.isNaN(num) && num >= 0) {
+            el.textContent = num.toLocaleString();
+            sessionStorage.setItem(sessionFlag, "1");
+            sessionStorage.setItem("bible_site_visit_count", String(num));
+            return;
           }
-        }
-        if (!cachedCount) {
-          el.textContent = "目前無法連線計數服務";
+          throw new Error("Invalid count");
+        } catch (err) {
+          if (!cachedCount) {
+            el.textContent = "目前無法連線計數服務";
+          }
         }
       }
 
-      tryFetchCount();
+      fetchGasCount();
     })();
   </script>
 </body>
