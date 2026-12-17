@@ -879,10 +879,19 @@ function jumpToToday() {
   document.getElementById("searchInput").value = "";
   const doneSet = new Set(appState.completedUids);
 
-  let targetIdx = appState.schedule.findIndex(d => d.date >= TODAY_STR && !isDayCompleted(d, doneSet));
+  // 1. 優先尋找過往日期（小於今日）中最早尚未完成的閱讀日
+  let targetIdx = appState.schedule.findIndex(
+    d => d.date < TODAY_STR && !isDayCompleted(d, doneSet)
+  );
+
+  // 2. 若過往沒有未讀日，再找今日及之後最近的未讀日
   if (targetIdx < 0) {
-    targetIdx = appState.schedule.findIndex(d => !isDayCompleted(d, doneSet));
+    targetIdx = appState.schedule.findIndex(
+      d => d.date >= TODAY_STR && !isDayCompleted(d, doneSet)
+    );
   }
+
+  // 3. 若全部皆已完成，回到第 1 筆
   if (targetIdx < 0) targetIdx = 0;
 
   expandedDayNum = appState.schedule[targetIdx].day;
